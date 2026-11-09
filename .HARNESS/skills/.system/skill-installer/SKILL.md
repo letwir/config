@@ -5,21 +5,16 @@ metadata:
   short-description: Install curated skills from openai/skills or other repos
 ---
 
-@meta=text/POLYGLYPH×SIGMA/1
-@codec=nearest_ancestor(POLYGLYPH.md);read_before_body=true
-@authority=SIGMA/1+routed-LRF-only;PG=representation-only
-@decode_failure=STOP;unknown=preserve;action=blocked;ask=true
-
 # Skill Installer
 
 Helps install skills. By default these are from https://github.com/openai/skills/tree/main/skills/.curated, but users can also provide other locations. Experimental skills live in https://github.com/openai/skills/tree/main/skills/.experimental and can be installed the same way.
 
-Task→helper script選択:
-- user asks available skills∨invokes skill without operation指定⇒list skills. Default listing=`.curated`; experimental skills質問⇒may pass `--path skills/.experimental`.
-- User supplies skill name⇒curated listからinstall.
-- User supplies GitHub repo/path(including private repos)⇒そのrepoからinstall.
+Use the helper scripts based on the task:
+- List skills when the user asks what is available, or if the user uses this skill without specifying what to do. Default listing is `.curated`, but you can pass `--path skills/.experimental` when they ask about experimental skills.
+- Install from the curated list when the user provides a skill name.
+- Install from another repo when the user provides a GitHub repo/path (including private repos).
 
-Skill install→helper scripts使用.
+Install skills with the helper scripts.
 
 ## Communication
 
@@ -32,7 +27,7 @@ Skills from {repo}:
 Which ones would you like installed?
 """
 
-Install後→userへ通知: skill available on their next turn.
+After installing a skill, tell the user it will be available on their next turn.
 
 ## Scripts
 
@@ -47,17 +42,17 @@ All of these scripts use network, so when running in the sandbox, request escala
 
 ## Behavior and Options
 
-- Public GitHub repos⇒default=direct download.
+- Defaults to direct download for public GitHub repos.
 - If download fails with auth/permission errors, falls back to git sparse checkout.
 - Aborts if the destination skill directory already exists.
-- Install先=`$CODEX_HOME/skills/<skill-name>`; default=`~/.codex/skills`.
-- Multiple `--path`⇒1 runでmultiple skills; each name=path basename, exception=`--name` supplied.
+- Installs into `$CODEX_HOME/skills/<skill-name>` (defaults to `~/.codex/skills`).
+- Multiple `--path` values install multiple skills in one run, each named from the path basename unless `--name` is supplied.
 - Options: `--ref <ref>` (default `main`), `--dest <path>`, `--method auto|download|git`.
 
 ## Notes
 
 - Curated listing is fetched from `https://github.com/openai/skills/tree/main/skills/.curated` via the GitHub API. If it is unavailable, explain the error and exit.
 - Private GitHub repos can be accessed via existing git credentials or optional `GITHUB_TOKEN`/`GH_TOKEN` for download.
-- Git fallback順=HTTPS→SSH.
+- Git fallback tries HTTPS first, then SSH.
 - The skills at https://github.com/openai/skills/tree/main/skills/.system are preinstalled, so no need to help users install those. If they ask, just explain this. If they insist, you can download and overwrite.
-- Installed annotations source=`$CODEX_HOME/skills`.
+- Installed annotations come from `$CODEX_HOME/skills`.

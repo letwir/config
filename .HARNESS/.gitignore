@@ -8,9 +8,31 @@ settings.json
 projects.json
 secrets/
 config.toml
+.env
+.env.*
+auth.json
+auth.json.*
+credentials.json
+credentials.json.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa
+id_ed25519
 
 # Temporary & Runtime Session Data
 tmp/
+.git/
+/.pi/
+/memo/
+sessions/
+cache/
+caches/
+logs/
+.ruff_cache/
+.pytest_cache/
 *.db
 *.db-shm
 *.db-wal
@@ -34,6 +56,9 @@ __pycache__/
 *.pyd
 .venv/
 node_modules/
+install/
+installer/
+installs/
 
 # Intermediate generation runs
 pet-runs/

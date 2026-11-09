@@ -325,9 +325,11 @@ test("attacker Astra requires correlated actual completed Sol, approval, exact i
 
 test("PG handoff example retains exact envelope and ordered labels with recoverable value anchors", async () => {
   const worker = await readFile(new URL("../../agents/worker.md", import.meta.url), "utf8")
-  const example = worker.match(/<Γ>\nSIGMA\/1: PIDGEN\/text\nRole: worker;[\s\S]*?\n<\/Γ>/)?.[0]
+  const example = worker.match(/^\[SIGMA\/1\]\n<∑>\nRole: worker;[^\n]*\nTarget: [^\n]*\nAcceptance: [^\n]*\nScope: [^\n]*\nKnown facts: [^\n]*\n<\/∑>$/m)?.[0]
   assert.ok(example)
   assert.deepEqual([...example.matchAll(/^(Role|Target|Acceptance|Scope|Known facts):/gm)].map((m) => m[1]), ["Role", "Target", "Acceptance", "Scope", "Known facts"])
-  assert.match(example, /\nSIGMA\/1\n<\/Γ>$/)
+  assert.match(example, /\n<\/∑>$/)
+  assert.equal(example.split("\n").length, 8)
+  assert.equal(example.split("\n").includes("SIGMA/1"), false)
   for (const literal of ["source task ID=task-parser-17", "revision=rev-42", "model=openai/gpt-6.1-sol", "status=plan-approved", "no external/VCS writes", "🧪=local regression check"]) assert.ok(example.includes(literal))
 })

@@ -7,7 +7,7 @@ import orchestration from "../plugins/orchestration.ts"
 import { dispatch as dispatchAdapter } from "../tools/orchestration.ts"
 
 const { State, Runtime, wrapper, operationFiles, envelope, canonical, roleContract } = orchestration.testing
-const handoff = "<Γ>\nSIGMA/1: PIDGEN/text\nRole: researcher\nTarget: inspect\nAcceptance: evidence\nScope: a.txt\nKnown facts: N_A\nSIGMA/1\n</Γ>"
+const handoff = "[SIGMA/1]\n<∑>\nRole: researcher\nTarget: inspect\nAcceptance: evidence\nScope: a.txt\nKnown facts: N_A\n</∑>"
 const reserve = (s, parent, role, id, writes = [], scope = []) => s.reserve(parent, role, scope, writes, id, `msg_${id}`, 0, 900000)
 const args = (role = "researcher", writes = [], difficulty = "easy") => ({ role, ...(role === "worker" ? { difficulty } : {}), handoff, scope_files: ["a.txt", "b.txt"], write_files: writes })
 
@@ -98,7 +98,22 @@ test("attacker and blackhat dispatch as read-only leaves using the retained shar
 
 test("exact wrapper and explicit HTTP envelope validation fail closed", () => {
   wrapper(handoff)
-  for (const bad of [handoff + "\n", handoff.replace("Known facts:", "Facts:"), handoff.replace("\nSIGMA/1\n</Γ>", "\n</Γ>"), handoff.replace("Scope: a.txt", "Scope: a.txt\nScope: b.txt")]) assert.throws(() => wrapper(bad))
+  wrapper(handoff.replaceAll("\n", "\r\n"))
+  wrapper(handoff.replace("Target: inspect", "Target: inspect Γ and Σ without changing payload glyphs\ncontinuation"))
+  for (const bad of [
+    handoff + "\n", "prefix\n" + handoff, handoff + "\nfooter",
+    handoff.replace("[SIGMA/1]", "SIGMA/1: PIDGEN/text"),
+    handoff.replace("[SIGMA/1]\n<∑>", "<Γ>\n∑/1: POLYGLYPH").replace("</∑>", "SIGMA/1\n</Γ>"),
+    handoff.replace("<∑>", "<Σ>"), handoff.replace("</∑>", "</Σ>"),
+    handoff.replace("Known facts:", "Facts:"),
+    handoff.replace("\n</∑>", "\nSIGMA/1\n</∑>"),
+    handoff.replace("<∑>\n", "<∑>\n[SIGMA/1]\n"),
+    handoff.replace("Scope: a.txt", "Scope: a.txt\nScope: b.txt"),
+    handoff.replace("Target: inspect\nAcceptance: evidence", "Acceptance: evidence\nTarget: inspect"),
+    handoff.replace("Target: inspect", "Target: "),
+    handoff.replace("Target: inspect", "Target: inspect\rbroken"),
+    handoff.replace("<∑>\n", "<∑>\nextra header\n"),
+  ]) assert.throws(() => wrapper(bad))
   for (const r of [undefined, { error: { code: 400 } }, { response: { ok: false } }, {}]) assert.throws(() => envelope(r, "op"))
   assert.equal(envelope({ response: { ok: true } }, "promptAsync", false), undefined)
 })

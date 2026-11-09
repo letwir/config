@@ -125,8 +125,14 @@ class State {
 }
 
 function wrapper(text: string) {
-  if (typeof text !== "string" || text.length > 20_000 || !/^<Γ>\r?\nSIGMA\/1: PIDGEN\/text\r?\nRole: [\s\S]+\r?\nTarget: [\s\S]+\r?\nAcceptance: [\s\S]+\r?\nScope: [\s\S]+\r?\nKnown facts: [\s\S]+\r?\nSIGMA\/1\r?\n<\/Γ>$/.test(text)) throw new Error("invalid exact SIGMA wrapper/ordered fields")
-  if ((text.match(/^Role:|^Target:|^Acceptance:|^Scope:|^Known facts:/gm) ?? []).length !== 5) throw new Error("duplicate handoff fields")
+  if (typeof text !== "string" || text.length > 20_000 || text.replace(/\r\n/g, "\n").includes("\r")) throw new Error("invalid exact SIGMA/1 envelope/ordered fields")
+  const lines = text.split(/\r?\n/)
+  if (lines[0] !== "[SIGMA/1]" || lines[1] !== "<∑>" || lines.at(-1) !== "</∑>" || ["[SIGMA/1]", "<∑>", "</∑>"].some((marker) => text.split(marker).length !== 2) || text.includes("[/SIGMA/1]")) throw new Error("invalid exact SIGMA/1 envelope/ordered fields")
+  const body = lines.slice(2, -1)
+  if (body.some((line) => /^(?:\[SIGMA\/1\]|SIGMA\/1(?::.*)?|∑\/1: POLYGLYPH|<\/?[∑Γ]>)$/.test(line))) throw new Error("extra or legacy handoff marker")
+  const fields = ["Role", "Target", "Acceptance", "Scope", "Known facts"]
+  const rows = body.filter((line) => /^(?:Role|Target|Acceptance|Scope|Known facts):/.test(line))
+  if (rows.length !== fields.length || body[0] !== rows[0] || rows.some((row, i) => !row.startsWith(`${fields[i]}: `) || !row.slice(fields[i].length + 2).trim())) throw new Error("invalid or duplicate handoff fields")
 }
 
 async function canonical(root: string, value: string) {

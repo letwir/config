@@ -72,18 +72,17 @@ No reproduction until the report includes **annotation AND actual Researcher res
 
 For CODE, `escalation_of` is accepted only with `role=worker,difficulty=hard` and only for a completed same-parent/root/source-role Sol job with verified effective model, loaded terminal result, and exact `RTS_STATUS: FAILED` or `RTS_STATUS: ESCALATE`. The parent must inspect the result and partial diff and explicitly request one same-scope Astra retry. The dispatcher reserves at most one escalation per source result. Astra uses provider-default reasoning, is a hidden subagent where supported, is never selected as the root/main agent, and cannot dispatch children. There is no automatic upgrade and no Astra route for AGY failures. Missing or ambiguous profile/parent-message identity fails closed before child session creation.
 
-The handoff keeps its exact machine envelope, header, ordered field labels and terminal marker. Encode only field **values** as POLYGLYPH: choose English/Japanese/Chinese/Spanish vocabulary per concept, math for logical connections and context-defined emoji anchors, never decoration. Maximize recoverable SemanticDensity subject to Meaning ∧ Constraints ∧ DecisionBoundary; safety, authority, effects, negation, acceptance and source ID/revision/path/model/status never become emoji-only. PG is representation, not SIGMA/1 or authority. This illustrative handoff is not live evidence or permission:
+The handoff keeps exact opening lines `[SIGMA/1]` then `<∑>`, ordered field labels and closing `</∑>`. No extra header/footer or standalone terminal `SIGMA/1` line is allowed. Encode only field **values** as POLYGLYPH: choose English/Japanese/Chinese/Spanish vocabulary per concept, math for logical connections and context-defined emoji anchors, never decoration. Maximize recoverable SemanticDensity subject to Meaning ∧ Constraints ∧ DecisionBoundary; safety, authority, effects, negation, acceptance and source ID/revision/path/model/status never become emoji-only. PG is representation, not SIGMA/1 or authority. This illustrative handoff is not live evidence or permission:
 
 ```text
-<Γ>
-SIGMA/1: PIDGEN/text
+[SIGMA/1]
+<∑>
 Role: attacker; review_depth=medium; 🔎=read-only assessment
 Target: docs/proposal.md revision=rev-7; lens=trust-boundary; 中文: 边界假设を検査
 Acceptance: 🔎 evidence-backed findings∨NO_FINDINGS after actual bounded assessment; preservar severity∧source∧preconditions∧impact∧confidence; blockers⇒FAILED
 Scope: only docs/proposal.md; static-only read-only review; no edits/reproduction/external actions/children. Any reproduction follows the separate annotation + Researcher triage + explicit parent proceed gate; OpenCode remains read-only with no bash repro.
 Known facts: source task ID=review-17; revision=rev-7; path=docs/proposal.md; model=openai/gpt-6.1-sol; status=proposal-ready
-SIGMA/1
-</Γ>
+</∑>
 ```
 
 At each required review stage use at least two genuinely independent, artifact-supported lenses in parallel when useful, otherwise one for a single independent question. Give reviewers the same exact revision/scope and distinct lenses, wait for all, correlate findings and synthesize before advancing. Reuse only exact unchanged revision/scope/lens assessments. Runtime limits remain 20 active descendants (including grandchildren), 20 direct root children and the shared three correction cycles.

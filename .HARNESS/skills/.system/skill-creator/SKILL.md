@@ -5,24 +5,19 @@ metadata:
   short-description: Create or update a skill
 ---
 
-@meta=text/POLYGLYPH×SIGMA/1
-@codec=nearest_ancestor(POLYGLYPH.md);read_before_body=true
-@authority=SIGMA/1+routed-LRF-only;PG=representation-only
-@decode_failure=STOP;unknown=preserve;action=blocked;ask=true
-
 # Skill Creator
 
-Purpose: Codexにuseful∧non-obvious guidanceを与えるskills作成; unrelated workを制約しない.
+Create skills that give Codex useful, non-obvious guidance without constraining unrelated work.
 
 ## Core Principles
 
-**Assume Codex already capable.** Include only decisionを変える∨workを改善する情報. Remove{generic advice, repeated instructions, speculative edge cases, examples lacking material task clarification}.
+**Assume Codex is already capable.** Include only information that changes its decisions or improves its work. Remove generic advice, repeated instructions, speculative edge cases, and examples that do not materially clarify the task.
 
 **Preserve user intent and scope.** A skill should support the requested task, not replace the user's chosen product, expand the assignment, modify unrelated configuration, or imply permission for additional external actions. Do not turn a particular example, past failure, or personal preference into a universal requirement.
 
 Approval to complete a task does not expand its scope or execution permissions. For retrying or externally mutating workflows, define a stopping condition proportional to the risk.
 
-**Specificity: riskに合わせる.** Multiple reasonable approaches⇒modelに適切な選択の余地. Detailed steps/deterministic scripts/absolute language only if required by correctness/safety/permissions/genuinely fragile workflow.
+**Match specificity to the risk.** Give the model room to choose an appropriate approach when multiple approaches are reasonable. Use detailed steps, deterministic scripts, or absolute language only when correctness, safety, permissions, or a genuinely fragile workflow requires them.
 
 For open-ended work, describe the outcome and relevant decision criteria. For workflows with a preferred shape, offer useful examples or configurable scripts. Reserve fixed sequences and narrow parameters for operations where deviation would cause a concrete problem. Preserve non-obvious operational invariants, distinguish actual requirements from optional recommendations or local conventions, and avoid restating policies already enforced elsewhere.
 
@@ -30,11 +25,11 @@ For open-ended work, describe the outcome and relevant decision criteria. For wo
 
 Keep skills self-contained; refer to another skill or tool only when the requested workflow genuinely requires it and it is available in the target environment. Specialized review, hardening, or audit workflows should apply when requested or genuinely needed, not merely because ordinary work touches the same subject.
 
-**Progressive disclosure.** `SKILL.md`=shared purpose∧essential constraints∧useful routing. Substantial mode-specific guidance/schemas/examples/procedures→supporting references; 読込 only current-task-relevant references. Simple self-contained skill⇒router/extra files不要.
+**Disclose detail progressively.** Keep shared purpose, essential constraints, and useful routing in `SKILL.md`. Put substantial mode-specific guidance, schemas, examples, or procedures in supporting references and read only the references relevant to the current task. A simple self-contained skill does not need a router or extra files.
 
 ## Anatomy of a Skill
 
-Skill=folder(required `SKILL.md`⊕optional resources needed by actual workflow):
+Every skill is a folder containing a required `SKILL.md` file and any optional resources its actual workflow needs:
 
 ```text
 skill-name/
@@ -56,17 +51,17 @@ The YAML frontmatter identifies the skill and determines when it should be consi
 
 The Markdown body is loaded only when the skill is used. Put the purpose, essential workflow, real constraints, and useful links there. Keep detailed procedures and examples in supporting references when they are relevant only to particular modes.
 
-Skill情報→3段階disclosure:
+Skill information is disclosed in three stages:
 
-1. **Name and description:** skill選択時にavailable⇒concise∧discriminating.
-2. **SKILL.md body:** skill適用時にloaded⇒instructions=current taskにrelevant.
-3. **Supporting resources:** 読込∨実行 only if current task actually needs them.
+1. **Name and description:** Available during skill selection, so keep them concise and discriminating.
+2. **SKILL.md body:** Loaded when the skill applies, so keep its instructions relevant to that task.
+3. **Supporting resources:** Read or execute only when the current task actually needs them.
 
 The entrypoint should be as short as the task permits while retaining important constraints. A large upper bound is not a target: move conditional detail into references when doing so improves clarity or context use, rather than waiting for the file to become unwieldy.
 
 ### Scripts
 
-Same logicの反復再記述を避ける∨deterministic execution materially improves reliability⇒executable codeは`scripts/`へ.
+Use `scripts/` for executable code when the same logic would otherwise be rewritten repeatedly or deterministic execution materially improves reliability.
 
 - **Example:** `scripts/rotate_pdf.py` for a PDF operation that would otherwise require recreating the same code.
 - **Useful for:** Repeated transformations, reliable API operations, data processing, and other concrete automation.
@@ -74,7 +69,7 @@ Same logicの反復再記述を避ける∨deterministic execution materially im
 
 ### References
 
-Context限定documentation→`references/`.
+Use `references/` for documentation that is needed only in particular contexts.
 
 - **Examples:** `references/schema.md` for database tables, `references/policies.md` for domain rules, `references/api_docs.md` for an API, or separate writing guides for different deliverables.
 - **Useful for:** Schemas, API documentation, company policies, format-specific procedures, detailed workflows, and substantial examples.
@@ -86,7 +81,7 @@ For large references, include useful search terms or a short contents section wh
 
 ### Assets
 
-Generated outputに属するfiles(model instructionsではない)→`assets/`.
+Use `assets/` for files that belong in generated output rather than in the model's instructions.
 
 - **Examples:** `assets/logo.png`, `assets/slides.pptx`, `assets/font.ttf`, or `assets/frontend-template/`.
 - **Useful for:** Templates, images, fonts, icons, boilerplate projects, and other files copied or adapted into the result.
@@ -134,7 +129,7 @@ cloud-deploy/
     `-- azure.md
 ```
 
-User chooses AWS⇒read `references/aws.md`; GCP/Azure guidesは読込禁止. Same pattern→business domains/deliverable types/other genuinely distinct modesの分離.
+When the user chooses AWS, read `references/aws.md`; do not also load the GCP and Azure guides. The same pattern can separate business domains, deliverable types, or other genuinely distinct operating modes.
 
 A short skill can instead route to details only when an advanced operation needs them:
 
@@ -147,7 +142,7 @@ Handle ordinary edits directly.
 - For document internals, read [references/ooxml.md](references/ooxml.md).
 ```
 
-Examples=options≠required structure. Organization選択→skill利用を容易化∧irrelevant material読込回避.
+These examples illustrate options, not a required structure. Choose the organization that makes the skill easier to use without loading irrelevant material.
 
 ## Create or Update a Skill
 
@@ -167,10 +162,10 @@ Create those resources only when their concrete benefit justifies them. If the u
 
 ### Naming
 
-- Name文字=lowercase letters∪digits∪hyphens.
-- Name長<64 characters; short action-oriented names優先.
-- Tool/domain namespace if discovery改善.
-- Skill folder名=skill名.
+- Use lowercase letters, digits, and hyphens.
+- Keep names under 64 characters and prefer short action-oriented names.
+- Namespace by tool or domain when doing so improves discovery.
+- Name the skill folder after the skill.
 
 ### Initialize a New Skill
 
@@ -213,7 +208,7 @@ Validate the completed skill with:
 scripts/quick_validate.py <path/to/skill-folder>
 ```
 
-Validator検査={frontmatter, naming, unfinished scaffold placeholders}; skillのgood decisionsを証明しない. Also verify{descriptions remain discriminating, instructions preserve user intent, references discoverable, added scripts actually work}.
+The validator checks frontmatter, naming, and unfinished scaffold placeholders; it does not prove that the skill makes good decisions. Also check that descriptions remain discriminating, instructions preserve user intent, references are discoverable, and any added scripts actually work.
 
 When testing is warranted, verify observable behavior or meaningful invariants. Avoid tests that merely match generated wording, headings, or regex patterns.
 

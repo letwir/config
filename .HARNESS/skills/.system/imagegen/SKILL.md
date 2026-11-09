@@ -3,23 +3,18 @@ name: "imagegen"
 description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
 ---
 
-@meta=text/POLYGLYPH×SIGMA/1
-@codec=nearest_ancestor(POLYGLYPH.md);read_before_body=true
-@authority=SIGMA/1+routed-LRF-only;PG=representation-only
-@decode_failure=STOP;unknown=preserve;action=blocked;ask=true
-
 # Image Generation Skill
 
-Purpose: current project→画像生成∨編集; examples={website/game assets, UI/product mockups, wireframes, logo design, photorealistic images, infographics}.
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
 
 ## Top-level modes and rules
 
-Top-level modes=exactly 2:
+This skill has exactly two top-level modes:
 
 - **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
 - **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
 
-CLI fallback→subcommands=3:
+Within CLI fallback, the CLI exposes three subcommands:
 
 - `generate`
 - `edit`
@@ -68,15 +63,15 @@ Fallback-only docs/resources for CLI mode:
 
 ## Decision tree
 
-Decision=2 independent axes:
+Think about two separate questions:
 
-1. **Intent:** 新規画像∨既存画像編集?
-2. **Execution strategy:** single asset∨many assets/variants?
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
 
 Intent:
-- user wants existing image変更∧parts保持⇒intent=**edit**.
-- images supplied only as style/composition/mood/subject references⇒intent=**generate**.
-- user supplies no images⇒intent=**generate**.
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
 
 Built-in edit semantics:
 - Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
@@ -90,14 +85,14 @@ Execution strategy:
 - In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
 - For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
 
-Default intent=新規画像; exception=user clearly requests existing-image変更.
+Assume the user wants a new image unless they clearly ask to change an existing one.
 
 ## Workflow
 1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
-2. Intent選択∈{`generate`,`edit`}.
-3. Output用途判定=preview-only∨current-project consumption.
-4. Strategy選択=single asset∨repeated built-in calls∨CLI `generate-batch`.
-5. 実行前にcollect{prompt(s), exact text(verbatim), constraints/avoid list, input images if any}.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
 6. For every input image, label its role explicitly:
    - reference image
    - edit target
@@ -109,8 +104,8 @@ Default intent=新規画像; exception=user clearly requests existing-image変�
    - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
 10. Use the built-in `image_gen` tool by default.
 11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
-12. Output検査→validate{subject, style, composition, text accuracy, invariants/avoid items}.
-13. Iterate(single targeted change)→再検査.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
 14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
 15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
 16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
@@ -147,7 +142,7 @@ Not allowed augmentations:
 
 ## Use-case taxonomy (exact slugs)
 
-∀request: 次のbucketの1つへ分類; slug=consistent across prompts∧references.
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
 
 Generate:
 - photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
@@ -174,7 +169,7 @@ Edit:
 
 ## Shared prompt schema
 
-両top-level modes共通prompt scaffolding=次のlabeled spec:
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
 
 ```text
 Use case: <taxonomy slug>
