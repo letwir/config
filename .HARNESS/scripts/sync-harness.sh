@@ -28,7 +28,7 @@ done
 [[ -n $HOME_PATH ]] || fail '--home cannot be empty'
 HOME_PATH=$(cd -- "$HOME_PATH" 2>/dev/null && pwd -P) || fail "home does not exist: $HOME_PATH"
 HARNESS=$HOME_PATH/.harness; SKILLS=$HARNESS/skills
-TARGETS=("$HOME_PATH/.gemini/skills" "$HOME_PATH/.gemini/config/plugins/ltw-skills-plugin/skills" "$HOME_PATH/.codex/skills" "$HOME_PATH/.agents/skills" "$HOME_PATH/.claude/skills" "$HOME_PATH/.opencode/skills")
+TARGETS=("$HOME_PATH/.pi/agent/skills")
 
 # Atomic JSON replacement: temporary file is created beside the destination.
 write_manifest() {
@@ -110,7 +110,7 @@ fi
 
 status=0
 if ((CONSOLIDATE)); then
-  sources=("$HOME_PATH/.agents/skills" "$HOME_PATH/.codex/skills" "$HOME_PATH/.gemini/skills" "$HOME_PATH/.gemini/config/plugins/ltw-skills-plugin/skills")
+  sources=("$HOME_PATH/.pi/agent/skills")
   existing=(); for s in "${sources[@]}"; do [[ -d $s && ! -L $s ]] && existing+=("$s"); done
   before=$(snapshot "$SKILLS")
   # Stage desired files and conflict records using a temporary tree and Python planner.

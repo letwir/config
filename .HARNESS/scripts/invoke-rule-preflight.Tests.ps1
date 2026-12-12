@@ -3,7 +3,8 @@ $sut = Join-Path $PSScriptRoot 'invoke-rule-preflight.ps1'
 Describe 'rule reference preflight' {
     It 'resolves the live subagent rule graph into a compact receipt' {
         $json = & $sut -Task subagent -Tag subagent
-        $LASTEXITCODE | Should Be 0
+        # In-process PowerShell scripts do not set LASTEXITCODE on success.
+        $? | Should Be $true
         $receipt = $json | ConvertFrom-Json
         $receipt.status | Should Be 'PASS'
         $receipt.file_count | Should BeGreaterThan 2
@@ -41,7 +42,7 @@ Describe 'rule reference preflight' {
     It 'proves route resolution for change with code+doc tags selects expected module leaves' {
         # -Detailed returns the full receipt JSON with a files array
         $json = & $sut -Task change -Tag code,doc -Detailed
-        $LASTEXITCODE | Should Be 0
+        $? | Should Be $true
         $receipt = $json | ConvertFrom-Json
         $leafNames = $receipt.files | ForEach-Object { Split-Path $_.path -Leaf }
         $leafNames -contains 'engineering.lrf'   | Should Be $true
@@ -54,7 +55,7 @@ Describe 'rule reference preflight' {
 
     It 'proves Task subagent with Tag subagent loads SUBAGENTS' {
         $json = & $sut -Task subagent -Tag subagent -Detailed
-        $LASTEXITCODE | Should Be 0
+        $? | Should Be $true
         $receipt = $json | ConvertFrom-Json
         $leafNames = $receipt.files | ForEach-Object { Split-Path $_.path -Leaf }
         $leafNames -contains 'SUBAGENTS.lrf' | Should Be $true

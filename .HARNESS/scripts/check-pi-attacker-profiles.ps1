@@ -23,11 +23,16 @@ $manual = Get-Content -Raw (Join-Path $root 'rules/MANUAL.lrf')
 $subagents = Get-Content -Raw (Join-Path $root 'agents/SUBAGENTS.lrf')
 $router = Get-Content -Raw (Join-Path $root 'agents/AGENT_ROUTER.md')
 $blackhat = Get-Content -Raw (Join-Path $root 'agents/blackhat.md')
-foreach ($source in @(@{Name='MANUAL';Text=$manual}, @{Name='SUBAGENTS';Text=$subagents}, @{Name='AGENT_ROUTER';Text=$router}, @{Name='blackhat';Text=$blackhat})) {
-    foreach ($expected in @('openai-codex/gpt-6-luna', 'openai-codex/gpt-6.1-sol', 'host', 'never fallback')) {
+if ($manual -notmatch '(?m)^L\|agent.attacker-routing\|tag:subagent\|MUST\|RO_LOCAL\|.*\(../agents/SUBAGENTS.lrf\)$') { throw 'MANUAL: canonical attacker routing reference missing' }
+foreach ($source in @(@{Name='SUBAGENTS';Text=$subagents}, @{Name='AGENT_ROUTER';Text=$router}, @{Name='blackhat';Text=$blackhat})) {
+    foreach ($expected in @('openai-codex/gpt-6-luna', 'openai-codex/gpt-6.1-sol', 'attacker-medium', 'reasoning_insufficiency')) {
         if (-not $source.Text.Contains($expected)) { throw "$($source.Name): missing routing invariant '$expected'" }
     }
 }
-if ($router -notmatch 'hard=attacker-hard\(openai/gpt-6-astra,provider-default\)') { throw 'AGENT_ROUTER: Astra route changed or missing' }
-if ($blackhat -notmatch 'attacker-hard=openai/gpt-6-astra/provider-default') { throw 'blackhat: Astra route changed or missing' }
-Write-Output 'PASS: Pi attacker profiles, read-only constraints, contract references, and host-selected routing consistency.'
+$routing = @($subagents -split '\r?\n' | Where-Object { $_.StartsWith('R|subagent.attacker-routing|') })
+if ($routing.Count -ne 1) { throw 'SUBAGENTS: canonical routing must exist exactly once' }
+foreach ($expected in @('blocked_by=[]', 'bounded_assessment_completed=true', 'further_reasoning_needed=true', 'one-shot', 'same-parent/root', 'RTS_STATUS: ESCALATE', 'read-only leaf-only', 'unavailable', 'FAILED')) {
+    if (-not $routing[0].Contains($expected)) { throw "SUBAGENTS: missing escalation gate '$expected'" }
+}
+if ($router -notmatch 'No such Pi profile is installed') { throw 'AGENT_ROUTER: missing unavailable-Astra fail-closed boundary' }
+Write-Output 'PASS: Pi attacker profiles, canonical routing references, retained escalation evidence gates, and unavailable-runtime fail-closed constraints.'

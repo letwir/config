@@ -2,9 +2,9 @@
 .SYNOPSIS
     sync-harness.ps1 - LLM Agent Harness SSOT, Skill Synchronization & Junction Linker
 .DESCRIPTION
-    Consolidates skills across all agent harnesses (.gemini, .codex, .agents, .claude, .opencode)
-    into `$env:USERPROFILE\.harness\skills` as the Single Source of Truth (SSOT).
-    Creates transparent NTFS directory junctions pointing each agent's skills/ directory directly
+    Consolidates Pi skills (.pi\agent\skills) into the harness Single Source of Truth (SSOT).
+    agy uses the harness workspace directly; it has no mirrored skill directory.
+    Creates transparent NTFS directory junctions pointing Pi's skills/ directory directly
     to .harness\skills, ensuring zero-drift instant synchronization.
 #>
 
@@ -52,12 +52,7 @@ $HarnessRules = Join-Path $HarnessRoot 'rules'
 $script:OperationFailed = $false
 
 $AgentSkillTargets = @(
-    @{ Name = 'gemini';              Path = (Join-Path $UserHome '.gemini\skills') },
-    @{ Name = 'gemini-plugin-ltw';    Path = (Join-Path $UserHome '.gemini\config\plugins\ltw-skills-plugin\skills') },
-    @{ Name = 'codex';               Path = (Join-Path $UserHome '.codex\skills') },
-    @{ Name = 'agents';              Path = (Join-Path $UserHome '.agents\skills') },
-    @{ Name = 'claude';              Path = (Join-Path $UserHome '.claude\skills') },
-    @{ Name = 'opencode';            Path = (Join-Path $UserHome '.opencode\skills') }
+    @{ Name = 'pi'; Path = (Join-Path $UserHome '.pi\agent\skills') }
 )
 
 function Write-Info([string]$msg) {
@@ -159,12 +154,7 @@ function Write-JsonArtifact([string]$path, [object]$value) {
 
 function Invoke-SkillConsolidation {
     Write-Info "Starting skill consolidation into SSOT: $HarnessSkills (ConflictPolicy: $ConflictPolicy)"
-    $sourceDirs = @(
-        (Join-Path $UserHome '.agents\skills'),
-        (Join-Path $UserHome '.codex\skills'),
-        (Join-Path $UserHome '.gemini\skills'),
-        (Join-Path $UserHome '.gemini\config\plugins\ltw-skills-plugin\skills')
-    )
+    $sourceDirs = @((Join-Path $UserHome '.pi\agent\skills'))
     $usableSources = @()
     foreach ($src in $sourceDirs) {
         if (-not (Test-Path -LiteralPath $src -PathType Container)) { continue }
@@ -202,10 +192,7 @@ function Invoke-SkillConsolidation {
     }
     # Keep the historical binary seed, but make selection and conflict handling
     # deterministic and visible in the same plan as skill files.
-    $candidateBins = @(
-        (Join-Path $UserHome '.gemini\config\plugins\ltw-skills-plugin\skills\llm-memory\llm-mem.exe'),
-        (Join-Path $UserHome '.codex\skills\llm-memory\llm-mem.exe')
-    )
+    $candidateBins = @((Join-Path $UserHome '.pi\agent\skills\llm-memory\llm-mem.exe'))
     $selectedBin = @($candidateBins | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1)
     if ($selectedBin.Count -gt 0) {
         $binPath = [string]$selectedBin[0]

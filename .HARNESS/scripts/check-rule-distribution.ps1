@@ -104,7 +104,7 @@ function Invoke-Doctor {
     foreach ($entry in @($manifest.entries)) {
         if ([string]::IsNullOrWhiteSpace([string]$entry.name) -or $names.ContainsKey([string]$entry.name)) { throw 'Manifest entry names must be unique and nonempty' }
         $names[[string]$entry.name] = $true
-        if ([string]$entry.kind -notin @('HarnessProject','Codex','Gemini','OpenCode','Agents','Claude')) { throw "Unknown entry kind: $($entry.kind)" }
+        if ([string]$entry.kind -notin @('HarnessProject','Pi','Agy')) { throw "Unknown entry kind: $($entry.kind)" }
         if ($entry.required -isnot [bool]) { throw "Entry required must be boolean: $($entry.name)" }
         if ($null -eq $entry.chain -or @($entry.chain).Count -eq 0) { throw "Entry chain is required: $($entry.name)" }
         if ([string]$entry.entry -notmatch '^\{(UserHome|HarnessRoot)\}\\.+$' -or [string]$entry.entry -match '(^|[\\/])\.\.([\\/]|$)') { throw "Invalid entry path token: $($entry.name)" }

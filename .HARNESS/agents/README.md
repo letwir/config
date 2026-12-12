@@ -1,47 +1,27 @@
-@meta=text/POLYGLYPH×SIGMA/1
-@codec=nearest_ancestor(POLYGLYPH.md);read_before_body=true
-@authority=SIGMA/1+routed-LRF-only;PG=representation-only
-@decode_failure=STOP;unknown=preserve;action=blocked;ask=true
+# Harness agents — Pi + agy
 
-Representation: POLYGLYPH.md; ρ→max; target=README.
-# Agent and worker routing
-AGENT_ROUTER.md: loaded_by(etl/main.seq); chooses(role, model, CSS, TOML); LRF=auth(permissions, effects, safety)
+Shared role Markdown files define protocols; `SUBAGENTS.lrf` retains authority, effect gates, safety and handoff rules. `AGENT_ROUTER.md` is the selection manifest. A protocol file does not register a runtime agent.
 
-<lifecycle>
-plan-audit: Proposer(draft) → Auditor(challenge) → Critic(dispute)
-implement-verify: Worker(CODE) → Verifier(evidence) → Refactorer(repair)
-stages: 探索(explore) → 計画(plan) → 実装(implement) → Verify → 総括(summary)
-gate-outcomes: SUCCESS|FAILED|ADVICE|ESCALATE
-</lifecycle>
+## Registered Pi profiles
 
-<roles>
-FileReader: filereader.md/toml | trigger:ordinary-repository-file-lookup | axiom:hits-only-(repository-relative-path,line_number); zero=NO_MATCH; errors=FAILED
-Explorer: explorer.md/toml | trigger:stuck/sparse-investigation | axiom:broad-high-recall
-Researcher: researcher.md/toml | trigger:scoped-research | axiom:fact-based
-Proposer: proposer.md/toml | trigger:bounded-plan | axiom:clear-boundary
-Auditor: auditor.md/toml | trigger:plan-audit | axiom:independent-challenge
-Verifier: verifier.md/toml | trigger:change-verification | axiom:PoC/BFP/AF
-Verifier-blackhat: [verifier-blackhat.md](verifier-blackhat.md)/[toml](verifier-blackhat.toml) | trigger:security-sensitive-or-explicit-security-review | axiom:read-only-independent-final-diff-first-then-Attacker-report-audit; DISCOVERY_COMPLETE before report access; RETRY_REQUIRED names missed coverage and may advise attacker-low/medium, Main alone dispatches within existing max-3; no child delegation, exploit execution or automatic Astra | flow:[security-review.seq](../etl/security-review.seq) from change.seq; profiles require actual runtime support, configuration is not a dispatch claim
-Critic: critic.md/toml | trigger:decision-challenge | axiom:dispute-resolution
-Blackhat: blackhat.md/toml | trigger:security-assessment | axiom:BlackHatOnly
-Compressor: compressor.md/toml | trigger:compress-instruction | axiom:semantics-preserved
-Orchestrator: orchestrator.md/toml | trigger:coordinate-ETL | axiom:delegate-compressed
-Worker: worker.md | CODE-contract | axiom:exact-allowlist
-worker-agy: worker-agy.md | agy.exe-CLI | complex/tool-assisted
-worker-llama: worker-llama.md | llama2coder-CLI | pure-code/single-file
-</roles>
+| Profile | Provider/model | Reasoning | Tools |
+|---|---|---|---|
+| `pi/worker-easy.md` | `openai-codex/gpt-6-luna` | low | read, bash, edit, write |
+| `pi/worker-medium.md` | `openai-codex/gpt-6-luna` | medium | read, bash, edit, write |
+| `pi/worker-hard.md` | `openai-codex/gpt-6.1-sol` | high | read, bash, edit, write |
+| `pi/attacker-low.md` | `openai-codex/gpt-6-luna` | low | read only |
+| `pi/attacker-medium.md` | `openai-codex/gpt-6.1-sol` | high | read only |
 
-<worker-model-routing>
-CODE `role=worker` requires explicit difficulty and selects the matching static profile: easy=`worker-easy` (GPT-6 Luna/low), medium=`worker-medium` (GPT-6 Luna/medium), hard=`worker-hard` (GPT-6.1 Sol/high). Verify the child assistant's actual provider/model before claiming the route. Crabcode uses native Task with `subagent_type` set to the profile; it ignores OpenCode plugins and custom tools. OpenCode may use the RTS `difficulty`/`escalation_of` tool only when that plugin is loaded. `worker-astra` is a subagent profile for parent-requested retry only after a completed, effective hard-Sol result returns `RTS_STATUS: FAILED|ESCALATE` and the parent reviews its result/partial diff. Crabcode native Task does not enforce a one-shot token, so the parent must perform only one reviewed retry; OpenCode RTS enforces a one-shot reservation. Astra is a leaf subagent, never main, and cannot dispatch children. No automatic upgrade or Astra fallback for agy failures.
-</worker-model-routing>
+Use native Pi subagent with the exact profile. On a shell host without native delegation, use `../scripts/invoke-pi-worker.ps1` (Windows PowerShell) or `../scripts/invoke-pi-worker.sh` (POSIX), canonical `[SIGMA/1]` handoff and correlated terminal provider/model/thinkingLevel verification. No provider fallback, automatic upgrade or Main-only fallback while supported Pi CLI is available. CODE requires explicit difficulty, approved exact files and checks, one writer/file and parent diff review.
 
-<lookup>
-Routine file lookup⇒FileReader when delegation/runtime permits. Hits emit only (repository-relative-path,line_number) tuples with no status prefix; completed zero-hit search emits exactly NO_MATCH; operational/search/permission/IO error emits sanitized FAILED. No excerpt, snippet, match text, content, summary, or absolute path. Explorer remains stuck/sparse/repetitive-only and broad high-recall.
-</lookup>
+`worker.md` supplies the shared CODE contract. `worker-agy.md` and `../skills/agy-subagent-router/SKILL.md` supply the opt-in agy procedure: separate current-task request or BOOTSTRAP `agent.astra63-root-tools`, current model discovery, bounded permissions, no recursion. Standalone utilities are not alternative worker backends.
 
-<css>
-AGENT_ROUTER.md⇒1 CSS (stance⊗diff) except Compressor, Orchestrator, FileReader fixed mappings; CSS=presentation/cascade; ¬compose(SUBAGENTS.css, main); CSS≠role
-FileReader persona: FILEREADER.css persona=🌼 ⊕ お嬢様; presentation-only; other roles dynamically select CSS.
-navigate: main⇒$env:USERPROFILE\.harness\persona\PERSONA.css
-</css>
-⚠️ navigation-only; ¬policy
+## Shared review protocols
+
+`filereader.md`, `explorer.md`, `researcher.md`, `proposer.md`, `auditor.md`, `verifier.md`, `verifier-blackhat.md`, `refactorer.md`, `critic.md`, `blackhat.md`, `compressor.md`, `orchestrator.md` remain shared protocols. They are not independently registered Pi profiles here. Parent must establish actual runtime/profile/model availability before invoking them; otherwise report FAILED/INCOMPLETE and missing independent assessment, never invent a role result or security PASS.
+
+Proposal review precedes approval; security design review precedes CODE; integrated security review precedes a distinct independent Verifier. `verifier-blackhat.md` requires blind final-target discovery and `DISCOVERY_COMPLETE` before Attacker report access, then audits both coverage and complete correlated reports. Workflow: `../etl/security-review.seq`; canonical safety: `SUBAGENTS.lrf`. Shared maximum three correction cycles is not reset by revisions or tier changes.
+
+Astra escalation remains parent-only, one-shot and evidence-gated under `subagent.failure-escalation` / `subagent.attacker-routing`; no Pi Astra profile is installed, so unavailable runtime fails closed. Never bypass via direct model selection or agy failure. Only exact runtime-verified `gpt-6.3-astra` root depth0 has optional non-inheritable tool authorization under BOOTSTRAP `agent.astra63-root-tools`; this changes neither effect approvals nor route eligibility.
+
+CSS is presentation-only. Select one individual persona, with fixed FileReader/Compressor/Orchestrator exceptions in the router; never compose with main or `SUBAGENTS.css`. Parent owns final verification, shared evaluation and task-memory FINISH.

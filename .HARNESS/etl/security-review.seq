@@ -30,7 +30,7 @@ ActualAttackerReports → SECURITY_DISCOVERY
 
 🔍 SECURITY_DISCOVERY @main
 ⊢ select_distinct_verifier-blackhat_under_existing_Verifier_policy(Terra_high_routinely; Sol_xhigh_for_high-risk/security/repeated_rejection); actual_runtime/profile/model_evidence_required; never_infer_registration
-⊢ same_specialized_Verifier_role_is_neither_implementation_author_nor_any_Attacker_assessor; protocol=../agents/verifier-blackhat.md; config=../agents/verifier-blackhat.toml
+⊢ same_specialized_Verifier_role_is_neither_implementation_author_nor_any_Attacker_assessor; protocol=../agents/verifier-blackhat.md; actual_runtime_profile_required_missing=>INCOMPLETE
 SecurityIdentity_and_source/specification_WITHOUT_Attacker_reports_or_summaries → verifier-blackhat(independently_inspect_actual_final_diff/snapshot; record_invariants/boundaries/negative_questions/source_evidence) → DISCOVERY_COMPLETE(checkpoint; target/revision/digests; independent_coverage; gaps; limitations)
 missing_checkpoint ∨ premature_report_exposure ∨ identity_drift ∨ operational_block ⇒ Evidence(security=INCOMPLETE; never_PASS) → SECURITY_DECIDE
 DISCOVERY_COMPLETE ∧ Main_verifies_checkpoint_identity ⇒ SECURITY_AUDIT

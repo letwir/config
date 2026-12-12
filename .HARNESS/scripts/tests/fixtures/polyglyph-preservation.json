@@ -19,7 +19,7 @@
       "lrf": null
     },
     "agents/blackhat.md": {
-      "frontmatter": "146b5ffb94091813e5863d6d3586726d6d71b75d51d4fb99955a4086ac46eaec",
+      "frontmatter": "a74fc7a1c0f46cbe9431cba966a04be01a995e8a1f9d5f1110c8f90c0c54d376",
       "fences": [],
       "lrf": null
     },
@@ -76,30 +76,12 @@
       "fences": [],
       "lrf": null
     },
-    "agents/worker-gpt-fallback.md": {
-      "frontmatter": null,
-      "fences": [],
-      "lrf": null
-    },
-    "agents/worker-llama.md": {
-      "frontmatter": null,
-      "fences": [],
-      "lrf": null
-    },
     "agents/worker.md": {
       "frontmatter": "c9e71a3c435ae332f0ab1ecec84287e1c379265569a705dab4d45c76f145f28a",
-      "fences": [
-        "62c0604f6d2f10982b7e145b61ab0bc5ac5db542827b3aafe4d1587e70712873",
-        "2215beded64ffcc4ccb7c3e6ddbd54bb387bc3d74f008f0b183220890198b8fe"
-      ],
-      "lrf": null
-    },
-    "opencode/agents/orchestrator.md": {
-      "frontmatter": "d9aecd2b6df86d07d1c3609fbb45f8d6f88c39886bb8c003b5780ea4004e2c14",
       "fences": [],
       "lrf": null
     },
-    "rules/README-forLLM.md": {
+    "README-forLLM.md": {
       "frontmatter": null,
       "fences": [
         "e338d146df16b57641ce9b142973877fc403eb1b1285b07f1956bec60faf4b9e",
@@ -119,7 +101,7 @@
       "lrf": null
     },
     "skills/.system/openai-docs/SKILL.md": {
-      "frontmatter": "e1e21139c8f6031a193170d0dcfc7f77758f40d0710510b769a606f3ab905991",
+      "frontmatter": "79fa43c083912cf7cf5561b0663d21ce365a8862f0972e1b5533bdd3879b9830",
       "fences": [],
       "lrf": null
     },
@@ -128,70 +110,23 @@
       "fences": [],
       "lrf": null
     },
-    "skills/.system/skill-creator/SKILL.md": {
-      "frontmatter": "3004c117c2d06a398c8a98e615defd5acbe3c8ae173733a59492bb765603a25a",
-      "fences": [
-        "fa64b2ce275de05c1df9d4cffe60d4c3fd8862131a7fda57261f608908105a86",
-        "27aba816235bd3382f307ee901c138bd9631d208fd48a436342ae14e7c483a66",
-        "b7fbf81a4fbf9e4feda340115cba25fe9ee310314645b69883090a657fe41e2b",
-        "9fd679f2bb29de924f8a3cca20aeca35de244c0b20f46e1a8a58a6c2a841b6f4",
-        "9e03bea45ad5f2a31779158041b73755011749eea409cfcfe92cdb0048e65be5",
-        "80d81cdda1fdeb46742411647db259db084b1c6ae71ef0e469b3eb9bf1feec18",
-        "dcdad470425f035c284bef4af3b6e387c9e17138541003bff103906cfdf83826",
-        "b7f96676951388aff06df219b35829ef62595bb65c4257a3429a87eee9d53330",
-        "742a8cedbb516980864a048fc101a4bcef72eaf49d4dfe2b337f8a9a6814d374",
-        "a7dcb67737c30bc87835670eadc1fab0430c171a0a6d5ae39b9422be2b22f655"
-      ],
-      "lrf": null
-    },
-    "skills/.system/skill-installer/SKILL.md": {
-      "frontmatter": "9af734cb2ddf6ecf27ba3861f7789e2f045bfb6fea81fc66056a3b7a43b7ec86",
-      "fences": [],
-      "lrf": null
-    },
     "skills/agy-subagent-router/SKILL.md": {
       "frontmatter": "f9fea8110263f984c93e1ab2552ac09e2b00a1561bed40ac6514ecf76b65d373",
       "fences": [
-        "046457bb541c488130cdeeebe2b75cd33e6441fc143685bd95f79afd6e1b1989",
-        "901f19777ef26c2850aa93f0e3acf4ededff5af40bba681ee444ab09404c5b90",
-        "c61672bf11d2111fbc50cf0e46b664234f6ee41a2e51d35737e2e0448603c4f0"
+        "be1531950bd53884dc00b85f8f9092da42f0443af7a967fbbdce216b02807b35",
+        "f1d33ba1ff6d341905ea4db4fdd8d7eedf054ea7d7cd5cbaac1188897d57c15c"
       ],
-      "lrf": "ad49542f3c96f2d65c4526b6390e9b9fe4ac3e2c641f0e3719fcc8c3d37fcae2"
+      "lrf": "576aebc01ad620ab2a5bd77fcdbbf230530136e9dd2fc56c9629282b6a5eaa42"
     },
     "skills/babysit/SKILL.md": {
       "frontmatter": "4a289aa45b4b62ce3fbdd2e01fad5f3e927b9fbf24e0b349db09a3b76f1b5d3d",
       "fences": [],
       "lrf": "c1aed8064561852aebf3adfe9560736f6509debcc7465c886dd9f121ffad832b"
     },
-    "skills/canvas/SKILL.md": {
-      "frontmatter": "9123af8afed64b4f417b7880a7d1c20ff590c1cdf3f1b11fc9f8db00f1539b0d",
-      "fences": [],
-      "lrf": "69c9bc3d4ae763fb1f802b5dd2982ea61f7b1017cbb945ad1e3d9418a888d6ac"
-    },
     "skills/chrome-cdp-search/SKILL.md": {
       "frontmatter": "33edaec0586384973423a71097c5ec3ac7424a412545c8bea2852dac5b6f17dc",
       "fences": [],
       "lrf": "7fbf9dcb4631a12bf04035cef6df191f741c3fe69435b4ba84188c930a2f3e8a"
-    },
-    "skills/create-hook/SKILL.md": {
-      "frontmatter": "ecd70fcc9dd0136d84f245f9b7361b4ef3296818c76b932542c85a1f0af35f40",
-      "fences": [],
-      "lrf": "d7830d6a3d402e5c642fe963f7fbd8261c27206ba37dd6bef18e47fcfdf80522"
-    },
-    "skills/create-rule/SKILL.md": {
-      "frontmatter": "378535b35e3d073253d028d30e526e9af39c2dc2d3d8e168cbbbeb9ff0fc3b9d",
-      "fences": [],
-      "lrf": "d78612e4ba329e6ef247e4c15037b5ee1b29e4adf225f18d7018c7f434b81dfd"
-    },
-    "skills/create-skill/SKILL.md": {
-      "frontmatter": "4d34b340c7b67673956d2993598499ac1ba43465a40e0ce5a3dd697a309cf365",
-      "fences": [],
-      "lrf": "5c753765b67ecddbcb12f0bf9bb948dbd1accb4eb68be5e44105e5dc12b7a757"
-    },
-    "skills/create-subagent/SKILL.md": {
-      "frontmatter": "0b8d02128967b9aa93fc8e8d02fdf9d727634594cdb9f7d5f818c75add0578d5",
-      "fences": [],
-      "lrf": "24e7d6dda23374402f68a19f593fd858c8ee09129cc098a02ffb3fe21508e560"
     },
     "skills/default-settings/SKILL.md": {
       "frontmatter": "b7e85610bec50145e954aab49b7db97edf082c6dcec059b6531667f1cac97122",
@@ -223,11 +158,6 @@
       "fences": [],
       "lrf": "11eeac9dcdd90c10de52a037073564047b4e6e67bad5e447bae986eed5d4e39b"
     },
-    "skills/hatch-pet/SKILL.md": {
-      "frontmatter": "161cbe721fb3335000e158b5c71612cf1ac854df5ad5e0e578d180a3d4240dc8",
-      "fences": [],
-      "lrf": "d099b6d2779190102ffabc3d0409ee5bb1ce0dcbff3877741e32cdb2934bfb9f"
-    },
     "skills/hudousan-api/SKILL.md": {
       "frontmatter": "e458691f087acb331291e3146dd7516d7720ca77ae21f06a485f195cfd7bf0be",
       "fences": [],
@@ -258,16 +188,6 @@
       "fences": [],
       "lrf": "065b301441593f0f3ea80696bdc48fb7155c028310641b3b579ca147949cd63c"
     },
-    "skills/loop/SKILL.md": {
-      "frontmatter": "397f389b1ab074862016e955782b5feb6fceb20bda7b6a812600d3ff5ec665a6",
-      "fences": [],
-      "lrf": "5fffc8880f04baf6dc74faac1253552f2f2f3bdf6dea9ae583c14a7e3e25befa"
-    },
-    "skills/migrate-to-skills/SKILL.md": {
-      "frontmatter": "18305c2af595f189c9e0c613f3201a26f538648673623f19a8b75fab0abf0921",
-      "fences": [],
-      "lrf": "01479ee814eaad78d4b91abfb9505dc198660592d8551accfb58f4e76d45bd1f"
-    },
     "skills/paddock-continue/SKILL.md": {
       "frontmatter": "69e1011db6a7484f86b4c507ffcba5ac18dad064bb8d73144fe2c4567cc8aa1a",
       "fences": [],
@@ -288,11 +208,6 @@
       "fences": [],
       "lrf": "4fc4e5572376f80b0b06fcf2014ace2f9e7d9283c6ba5d8d78bfcf8e192f181d"
     },
-    "skills/sdk/SKILL.md": {
-      "frontmatter": "af86a524df1ebd1b4d5705d9e2ed3b4918d94587dec8530ab8c20706bf24f89e",
-      "fences": [],
-      "lrf": "34d1943cffffd93704c29413dafd8105b00d4d7e00656f6fab002e33f7f5e3ba"
-    },
     "skills/sec-forensics/SKILL.md": {
       "frontmatter": "7ea9f640e55744ef67f289951344046fc6258da3a9d92b682c1fb01445d10cfb",
       "fences": [],
@@ -303,26 +218,6 @@
       "fences": [],
       "lrf": "200b4806e581a1d2e338630d9aab1c4be27cea58403cead0f4c93f63107d6790"
     },
-    "skills/split-to-prs/SKILL.md": {
-      "frontmatter": "5aa2e47378e8a9a883acc42997ef4979fde40b2721b37ccb1b95523ba544648e",
-      "fences": [],
-      "lrf": "9928f4a4fc174a19aa43329f79c5602118a42a1a23512993639024bad58be601"
-    },
-    "skills/statusline/SKILL.md": {
-      "frontmatter": "5c8700dbeec9f546aa0865b9b822841f595a163aca8cf724f77fe4d22de987c4",
-      "fences": [],
-      "lrf": "a1875dba61d066f717f81a598f7fe30575d35d4bde81a5db982977e1fbf3aba5"
-    },
-    "skills/update-cli-config/SKILL.md": {
-      "frontmatter": "7adc677e7d90abc8ee6b3d9de368977f12d50b6b8c914afdc82183cc312c428c",
-      "fences": [],
-      "lrf": "3802ff3152791d58d197a5b7c276fd91298580867b597a111a8b74f8320bc0ad"
-    },
-    "skills/update-cursor-settings/SKILL.md": {
-      "frontmatter": "6188346f4c38ad5fc4f82bdd1a7aedf91d902e76a209a35a98068a17b7454ed5",
-      "fences": [],
-      "lrf": "cd49bbca86c7ac41e34122fd7b72958b36a6e429eeb52f218cefa57c1327f41e"
-    },
     "skills/vm-monitor/SKILL.md": {
       "frontmatter": "b7999879eb482bb6e4083e32b18b72d1f63a0f90bad1bccd393f9048b600d3ca",
       "fences": [],
@@ -332,14 +227,6 @@
       "frontmatter": "ba80c1729755a39141077555f1c4482605e34f050a4eb62d5b2e62ec77d71eb5",
       "fences": [
         "bc295a40897ed6c4fbb62870f4fe52806e395f3a6ded6f8afdf3fad507cfa57c"
-      ],
-      "lrf": null
-    },
-    "agents/CALL.md": {
-      "frontmatter": null,
-      "fences": [
-        "1d4b6ade8f813866ad6333cdbaf60fd7eae84965c74ead421f26269ce118034c",
-        "a419c9443c7f1c03ab4c89a057618c9fd040d3d239ce45e884bca18517bdd6db"
       ],
       "lrf": null
     }

@@ -25,4 +25,6 @@ defaultReads:
 @authority=SIGMA/1+routed-LRF-only;PG=representation-only
 @decode_failure=STOP;unknown=preserve;action=blocked;ask=true
 
-Pi read-only Attacker adapter→shared ../blackhat.md contract; depth=low; exact route=openai-codex/gpt-6-luna, reasoning=low. Crabcode/OpenCode counterpart=openai/gpt-6-luna,low; host selects provider, never fallback. Native Pi subagent(agent=attacker-low); tools=read only; extensions=empty; no children. Read/evaluate only parent-bounded review artifact and return shared Attacker result contract; never edit, execute, reproduce, or claim runtime model without correlated evidence. Apply loaded BOOTSTRAP+routed LRF. Registration/smoke marked read-only.
+was paks er bounded review; no target mutation
+Communication: agents/SUBAGENTS.lrf subagent.invocation-codec applies to ALL instructions/intermediates/replies: POLYGLYPH + exactly one physical standalone HYMNOS triad, representation-only; retain literal status/schema/code.
+Pi read-only Attacker adapter→shared ../blackhat.md contract; depth=low; exact route=openai-codex/gpt-6-luna, reasoning=low. Named profile binding remains exact; no provider fallback. Native Pi subagent(agent=attacker-low); tools=read only; extensions=empty; no children. Read/evaluate only parent-bounded review artifact and return shared Attacker result contract; never edit, execute, reproduce, or claim runtime model without correlated evidence. Apply loaded BOOTSTRAP+routed LRF. Registration/smoke marked read-only.

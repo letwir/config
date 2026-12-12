@@ -11,7 +11,7 @@ description: Route a bounded external coding task through agy.exe with current m
 
 ## Trigger and authority
 
-🔎 適用条件=current userがbounded CODEのAGY委託を明示要求 ∧ `AGENT_ROUTER.md`選択=`worker-agy`。Skill呼出≠task permission；current-task explicit AGY delegation request MUST。AGY=opt-in；既定選択・automatic fallbackは禁止。本文=手順記述のみ；authority/permission/effectsを付与しない。user task boundaryを厳密保持；recursion・child delegation・external writes・VCS changesは禁止。
+🔎 適用条件=eligible callerが当invocationでPi OR agy + current available model/reasoningをdifficulty別に独立選択 ∧ `AGENT_ROUTER.md`選択=`worker-agy`。separate agy consent不要；fixed difficulty mandateなし、named profilesはexact options。Skill呼出≠task permission；別途必要なeffect承認は維持。本文=手順記述のみ；authority/permission/effectsを付与しない。user task boundaryを厳密保持；recursion・child delegation・external writes・VCS changesは禁止。
 
 Obj(bounded TaskContext∧verified Facts) → Mor(profile解決→model inventory→authorized handoff→bounded invocation→parent検証) → Obj(completion Evidence∪Failure∪ResidualRisk)；表現変換≠権限付与。
 
@@ -25,36 +25,23 @@ Obj(bounded TaskContext∧verified Facts) → Mor(profile解決→model inventor
 
 ## Handoff
 
-Canonical wrapper∧field順序を厳密保持；placeholder→task固有のverified factsのみ。permission/evidence/scope/acceptanceの推定は禁止。target∧acceptance∧scope=具体的かつbounded。冒頭2行=`[SIGMA/1]` then `<∑>`、末尾=`</∑>`；追加header/footer・独立した末尾`SIGMA/1`行は禁止。field値のみPOLYGLYPH；codec≠authority。
+Canonical communication=[`agents/SUBAGENTS.lrf`](../../agents/SUBAGENTS.lrf) subagent.invocation-codec；ALL instructions/intermediates/replies=POLYGLYPH + exactly one physical standalone HYMNOS triad, representation-only。Canonical wrapper∧field順序保持；placeholder→task固有verified factsのみ。permission/evidence/scope/acceptance推定禁止。parent validates handoff before dispatch and each intermediate/reply before acceptance; malformed/missing/duplicate triad⇒FAILED。
 
 Canonical handoff（非fenced、dispatch用）:
 
 [SIGMA/1]
 <∑>
 Role: worker-agy; difficulty=<easy|medium|hard>
+was ki ga approved bounded CODE target
 Target: <one bounded CODE target>
 Acceptance: <observable acceptance and checks>
 Scope: <exact allowlist and effect constraints>
 Known facts: <verified facts only, or N_A>
 </∑>
 
-下記fenceはimmutableなhistorical legacy例；そのままdispatchは禁止。
-
-```text
-<Γ>
-SIGMA/1: PIDGEN/text
-Role: worker-agy; difficulty=<easy|medium|hard>
-Target: <one bounded CODE target>
-Acceptance: <observable acceptance and checks>
-Scope: <exact allowlist and effect constraints>
-Known facts: <verified facts only, or N_A>
-SIGMA/1
-</Γ>
-```
-
 ## Invocation examples
 
-以下fences=immutableなhistorical profile別template；legacy promptはそのままdispatch禁止。使用時は`$p`/`p`を上記canonical handoffに置換；dispatch authorizationではない。使用前：active profile確認→executable解決。`models`成功 ∧ 両field非空のparseable `MODEL_ID<TAB>DISPLAY_NAME` row≥1を要求；不成立⇒委託前STOP。actual inventory表示→内容確認→valid rowからexact IDを手動選択→別のdelegation commandへ代入；IDの推定・自動選択は禁止。代入対象=approved workspace∧構築済handoffのみ。installed effort∈{`low`,`medium`,`high`,`max`}；`med`は禁止；task∧current routing rulesで選択。
+以下fences=profile別invocation例；上記canonical handoffをvalidated UTF8 fileとして準備済であること；dispatch authorizationではない。使用前：active profile確認→executable解決。`models`成功 ∧ 両field非空のparseable `MODEL_ID<TAB>DISPLAY_NAME` row≥1を要求；不成立⇒委託前STOP。actual inventory表示→内容確認→valid rowからexact IDを手動選択→別のdelegation commandへ代入；IDの推定・自動選択は禁止。代入対象=approved workspace∧構築済handoffのみ。installed effort∈{`low`,`medium`,`high`,`max`}；`med`は禁止；task∧current routing rulesで選択。
 
 Windows PowerShell (`windows-pwsh`):
 
@@ -78,17 +65,7 @@ if ($validModels.Count -eq 0) { throw 'Model inventory contains no parseable MOD
 Write-Output 'Current model inventory (inspect and choose one exact ID before continuing):'
 $models | ForEach-Object { Write-Output $_ }
 # After inspecting the displayed inventory, replace the placeholder below with the chosen exact ID.
-$p = @'
-<Γ>
-SIGMA/1: PIDGEN/text
-Role: worker-agy; difficulty=<easy|medium|hard>
-Target: <one bounded CODE target>
-Acceptance: <observable acceptance and checks>
-Scope: <exact allowlist and effect constraints>
-Known facts: <verified facts only, or N_A>
-SIGMA/1
-</Γ>
-'@
+$p = [IO.File]::ReadAllText('<validated-handoff-file>', [Text.UTF8Encoding]::new($false, $true))
 & $agy --print $p --model '<current-model-id>' --effort medium --mode plan --sandbox --add-dir '<exact-workspace>' --output-format json
 ```
 
@@ -121,18 +98,7 @@ valid_models=$(printf '%s\n' "$models_output" | awk -F '\t' 'NF == 2 && $1 != ""
 printf '%s\n' 'Current model inventory (inspect and choose one exact ID before continuing):'
 printf '%s\n' "$valid_models"
 # After inspecting the displayed inventory, replace the placeholder below with the chosen exact ID.
-p=$(cat <<'EOF'
-<Γ>
-SIGMA/1: PIDGEN/text
-Role: worker-agy; difficulty=<easy|medium|hard>
-Target: <one bounded CODE target>
-Acceptance: <observable acceptance and checks>
-Scope: <exact allowlist and effect constraints>
-Known facts: <verified facts only, or N_A>
-SIGMA/1
-</Γ>
-EOF
-)
+p=$(python3 -c 'import pathlib,sys; sys.stdout.write(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))' '<validated-handoff-file>')
 "$agy_bin" --print "$p" --model '<current-model-id>' --effort medium --mode plan --sandbox --add-dir '<exact-workspace>' --output-format json
 ```
 
@@ -146,7 +112,7 @@ EOF
 
 - retry≤1、pre-launch startup failureのみ（executable/OS/CLI startup失敗を含む）。起動済invocationの再試行は禁止。
 - timeout∨その他post-launch operational failure⇒process停止またはexit確認→actual partial workspace diff検査→parentがfallback検討；unrelated/existing editsは保持。
-- eligible operational failure後、parent/mainのみがAGENT_ROUTER difficulty mappingに従いcurrently available GPT-family workerを1つ選択可；同一bounded task∧scope、serialのみ。AGYとfallbackの同時実行は禁止；AGY失敗fallbackにAstraは禁止。authentication/policy/approval/credential/permission blockにはfallback禁止。
+- eligible operational failure後、parent/mainのみがAGENT_ROUTER per-invocation choiceに従いcurrently available model/reasoningのworkerを1つ選択可；同一bounded task∧scope、serialのみ。AGYとfallbackの同時実行は禁止；AGY失敗fallbackにAstraは禁止。authentication/policy/approval/credential/permission blockにはfallback禁止。
 - malformed result∨generation/backend failure=operational failure：停止/exit確認→partial diff検査→parent判断。JSON構造・status field単独でsuccessと主張しない。
 
 ## STOP and success
@@ -161,7 +127,7 @@ childはevaluation fieldsをevidenceとして返却可；shared evaluation artif
 @lrf=1|aud=GPT-5.6|scope=agy-subagent-router
 R|bin.resolve|task:agy|MUST|RO_LOCAL|hardware=../../HARDWARE.md; resolve=active_profile-in-HARDWARE.md; bin=first-existing(agy,agy.exe,$HOME/bin/agy,$env:USERPROFILE/bin/agy.exe); missing=>STOP
 R|use.inspect|task:agy|MUST|RO_LOCAL|cmds=models; effect=read-only-inspection
-R|use.delegate|task:agy|MUST|LIVE_WRITE|cmds=delegate,exec; pre=explicit-user-request-for-external-delegation; approval=current-task
+R|use.delegate|task:agy|MUST|LW_SCOPE|pre=eligible caller selects agy per invocation and bounded CODE scope/effects approved; model=current discovered exact ID; reasoning=caller-selected supported effort; no separate backend consent; external/live/VCS effects remain separately gated; communication=../../agents/SUBAGENTS.lrf subagent.invocation-codec; parent validates instructions/intermediates/replies before acceptance
 R|guard.perm|task:agy|MUST_NOT|LW_SCOPE|flag=--dangerously-skip-permissions; external-authority-expansion=forbidden
 R|guard.cred|task:agy|MUST_NOT|CRED|deny=credentials,tokens,raw-secret-logs; allow=task-prompts,model-ids
 R|guard.truth|task:agy|MUST|RO_LOCAL|unverified=fact-forbidden; main-agent-diff-inspection=mandatory

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "artifact": "subagents_model_eval",
-  "updated_at": "2026-11-10",
+  "updated_at": "2026-12-12",
   "evaluation_policy": {
     "event": "main_wait_all_then_batch_append_per_subagent",
     "record_when_no_subagent": false,
@@ -2850,6 +2850,25 @@
       "reason": "73382e8c produced blind discovery; subsequent resume/steer encountered paused-session ownership failure. User explicitly approved Main-only final audit and push. Reviewer did not receive Attacker reports or issue final acceptance.",
       "date": "2026-11-10",
       "routing_change": "none"
+    },
+    {
+      "task_id": "20261212-polyglyph-music-redesign/worker-hard",
+      "difficulty": "hard",
+      "role": "worker",
+      "requested_provider": "openai-codex",
+      "effective_provider": "openai-codex",
+      "requested_model": "gpt-6.1-sol",
+      "effective_model": "gpt-6.1-sol",
+      "requested_reasoning": "high",
+      "effective_reasoning": "high",
+      "acceptance_result": "PARENT_VERIFIED",
+      "outcome": "SUCCESS",
+      "quality": "read-only-design-delivered",
+      "reason": "Bounded read-only dry-run design handoff (POLYGLYPH HYMNOS_CASCADE: versioned analysis DAG + selective re-parse + bounded streaming). RTS_STATUS SUCCESS line 1. Parent verified correlated runtime model openai-codex/gpt-6.1-sol:high from mission record (run d6147b44). No file edits (Diff=N_A). Native writer-acceptance inferred change-implementation criteria not applicable; commands-run evidence gap in child report (5 reads present in toolCalls). No independent review performed.",
+      "routing_change": "none",
+      "date": "2026-12-12",
+      "agent": "worker-hard",
+      "native_acceptance": "parent-verified-read-only-design"
     }
   ]
 }

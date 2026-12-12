@@ -1,4 +1,4 @@
-import importlib.util, json, pathlib, re, tomllib, unittest
+import importlib.util, json, pathlib, re, unittest
 
 P=pathlib.Path(__file__).resolve().parents[1]/'lint-polyglyph.py'
 spec=importlib.util.spec_from_file_location('lint_polyglyph',P)
@@ -30,7 +30,7 @@ class StructuralTests(unittest.TestCase):
     def test_system_skills_are_migrated_with_frozen_regions(self):
         frozen=json.loads((lint.FIX/'polyglyph-preservation.json').read_text())['files']
         remaining=lint.check()
-        for name in ('imagegen','openai-docs','review-agent','skill-creator','skill-installer'):
+        for name in ('imagegen','openai-docs','review-agent'):
             key=f'skills/.system/{name}/SKILL.md'
             with self.subTest(path=key):
                 self.assertIn(key,lint.inventory())
@@ -58,7 +58,7 @@ class StructuralTests(unittest.TestCase):
         self.assertTrue(lint.validate_sigma(good))
         for bad in ('[SIGMA/1]\\n<∑>\\nContract\\n</∑>', 'Σ[SIGMA/1]\n<∑>\nContract\n</∑>', 'prefix\n'+good, good+'\nfooter', good+'\n</∑>', '[SIGMA/1]\n<∑>\nContract\n</Σ>', '[SIGMA/1]\n<∑>\nContract\n</∑>\n[SIGMA/1]'):
             self.assertFalse(lint.validate_sigma(bad), bad)
-        wrapper='[SIGMA/1]\n<∑>\nRole: x\nTarget: x\nAcceptance: x\nScope: x\nKnown facts: x\n</∑>'
+        wrapper='[SIGMA/1]\n<∑>\nRole: x\nwas ki ga bounded target\nTarget: x\nAcceptance: x\nScope: x\nKnown facts: x\n</∑>'
         reordered='[SIGMA/1]\n<∑>\nTarget: x\nRole: x\nAcceptance: x\nScope: x\nKnown facts: x\n</∑>'
         self.assertTrue(lint.validate_handoff(wrapper))
         self.assertFalse(lint.validate_handoff(reordered))
@@ -77,6 +77,22 @@ class StructuralTests(unittest.TestCase):
                     wrapper.replace('Target: x','Target: '+'🧪'*10_000)):
             self.assertFalse(lint.validate_handoff(bad),bad[:120])
 
+    def test_communication_requires_one_standalone_triad_not_opaque_data(self):
+        triad='was ki ga bounded target'
+        self.assertTrue(lint.validate_communication(triad))
+        self.assertTrue(lint.validate_communication('WAS KI GA bounded target'))
+        self.assertTrue(lint.validate_communication(triad+'\n```text\nma a er opaque\n```'))
+        for text in ('', 'was ki target', 'was ki unknown target', 'was ki ga',
+                     'Role: '+triad, '> '+triad, '    '+triad,
+                     '```text\n'+triad+'\n```', triad+'\nma a er duplicate',
+                     triad+'\n```unclosed', triad+'\rbroken'):
+            self.assertFalse(lint.validate_communication(text), text)
+        wrapper='[SIGMA/1]\n<∑>\nRole: x\n'+triad+'\nTarget: x\nAcceptance: x\nScope: x\nKnown facts: x\n</∑>'
+        self.assertTrue(lint.validate_handoff(wrapper))
+        for bad in (wrapper.replace(triad, ''), wrapper.replace(triad, triad+'\n'+triad),
+                    wrapper.replace(triad, 'Target: '+triad)):
+            self.assertFalse(lint.validate_handoff(bad))
+
     def test_migrated_lrf_records_stay_on_one_physical_line(self):
         for key in ('rules/MANUAL.lrf','rules/agy.lrf','agents/SUBAGENTS.lrf'):
             lines=(lint.ROOT/key).read_text(encoding='utf-8').splitlines()
@@ -89,24 +105,26 @@ class StructuralTests(unittest.TestCase):
                 self.assertIn(fields[3],('MUST','MUST_NOT','MAY'),(key,number))
                 self.assertTrue(all(fields),(key,number))
 
-    def test_canonical_unfenced_templates_and_legacy_preservation(self):
-        pattern=re.compile(r'^\[SIGMA/1\]\n<∑>\nRole: [^\n]+\nTarget: [^\n]+\nAcceptance: [^\n]+\nScope: [^\n]+\nKnown facts: [^\n]+\n</∑>$',re.M)
-        for key in ('agents/worker.md','agents/CALL.md','skills/agy-subagent-router/SKILL.md'):
+    def test_canonical_unfenced_templates_and_legacy_rejection(self):
+        pattern=re.compile(r'^\[SIGMA/1\]\n<∑>\nRole: [^\n]+\nwas ki ga [^\n]+\nTarget: [^\n]+\nAcceptance: [^\n]+\nScope: [^\n]+\nKnown facts: [^\n]+\n</∑>$',re.M)
+        for key in ('agents/worker.md','skills/agy-subagent-router/SKILL.md'):
             text=(lint.ROOT/key).read_text(encoding='utf-8')
             example=pattern.search(text)
             self.assertIsNotNone(example,key)
             self.assertTrue(lint.validate_handoff(example.group()),key)
-            self.assertIn('legacy',text)
-            self.assertIn('SIGMA/1: PIDGEN/text',text)
+            self.assertNotIn('SIGMA/1: PIDGEN/text',text)
+            self.assertNotIn('<Γ>',text)
 
-    def test_role_toml_uses_canonical_envelope_without_extra_header(self):
-        for name in ('auditor','blackhat','critic','explorer','filereader','proposer',
-                     'refactorer','researcher','verifier-blackhat','verifier'):
-            config=tomllib.loads((lint.ROOT/f'agents/{name}.toml').read_text(encoding='utf-8'))
-            prompt=config['developer_instructions']
-            self.assertIn('[SIGMA/1] then <∑>',prompt,name)
-            self.assertIn('closing line </∑>',prompt,name)
-            self.assertIn('no extra header/footer or standalone terminal SIGMA/1',prompt,name)
+    def test_pi_profiles_use_shared_canonical_contracts(self):
+        canonical=(lint.ROOT/'agents/SUBAGENTS.lrf').read_text(encoding='utf-8')
+        self.assertIn('exact opening lines [SIGMA/1] then <∑>',canonical)
+        self.assertIn('closing </∑>',canonical)
+        self.assertIn('no extra header/footer or standalone terminal SIGMA/1',canonical)
+        for profile in (lint.ROOT/'agents/pi').glob('*.md'):
+            prompt=profile.read_text(encoding='utf-8')
+            self.assertIn('agents/SUBAGENTS.lrf',prompt,profile.name)
+            self.assertIn('openai-codex/',prompt,profile.name)
+        self.assertFalse(list((lint.ROOT/'agents').glob('*.toml')))
 
     def test_lrf_record_validation(self):
         b=('\n'.join([lint.MARK,*lint.META,'#SIGMA LRF/1','@lrf=1|aud=x|scope=y','R|id|*|MAY|RO_LOCAL|x'])+'\n').encode()

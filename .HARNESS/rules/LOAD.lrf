@@ -2,7 +2,6 @@
 L|load.state|tag:state|MUST|RO_LOCAL|[state](state.lrf)
 L|load.engineering|tag:code|MUST|RO_LOCAL|[engineering](engineering.lrf)
 L|load.agy|tag:agy|MUST|RO_LOCAL|[agy](agy.lrf)
-L|load.llama2coder|tag:llama|MUST|RO_LOCAL|[llama2coder](../skills/llama2coder/SKILL.md)
 L|load.subagents|tag:subagent|MUST|RO_LOCAL|[agents](../agents/SUBAGENTS.lrf)
 L|load.subagents.worker|tag:worker|MUST|RO_LOCAL|[agents](../agents/SUBAGENTS.lrf)
 R|load.agent-router|tag:worker|MUST|RO_LOCAL|read=../agents/AGENT_ROUTER.md; source=worker-selection

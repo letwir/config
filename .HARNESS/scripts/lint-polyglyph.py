@@ -82,26 +82,53 @@ def validate_sigma(value):
             and value.count('<∑>') == 1 and value.count('</∑>') == 1
             and value.count('[SIGMA/1]') == 1 and '[/SIGMA/1]' not in value)
 
+TRIAD = re.compile(r'^(?:nn|ma|was|rrha) +(?:yea|ki|i|paks|a) +(?:ga|ra|wa|er) +\S.*$', re.I | re.ASCII)
+
+def communication_triads(value):
+    """Count standalone affect lines, never opaque fenced/quoted/code bytes."""
+    if not isinstance(value, str) or '\r' in value.replace('\r\n', ''): return []
+    found=[]; opened=None
+    for line in value.replace('\r\n', '\n').split('\n'):
+        m=FENCE.match(line)
+        if opened:
+            if m and m.group(2)[0]==opened[0] and len(m.group(2))>=len(opened) and not line[m.end():].strip(' \t'):
+                opened=None
+            continue
+        m=fence_open(line)
+        if m:
+            opened=m.group(2); continue
+        if TRIAD.fullmatch(line): found.append(line)
+    return found if opened is None else []
+
+def validate_communication(value):
+    return len(communication_triads(value)) == 1
+
 def validate_handoff(value):
-    if not validate_sigma(value) or len(value.encode('utf-16-le'))//2>20_000: return False
+    if not validate_sigma(value) or not validate_communication(value) or len(value.encode('utf-16-le'))//2>20_000: return False
     body=value.replace('\r\n','\n').split('\n')[2:-1]
     fields=('Role:','Target:','Acceptance:','Scope:','Known facts:')
     reserved=re.compile(r'(?:\[SIGMA/1\]|SIGMA/1(?::.*)?|∑/1: POLYGLYPH|</?[∑Γ]>)')
     if any(reserved.fullmatch(line) for line in body): return False
     rows=[line for line in body if line.startswith(fields)]
-    return (len(rows)==len(fields) and body[0]==rows[0]
+    return (len(body)>1 and TRIAD.fullmatch(body[1]) is not None
+            and len(rows)==len(fields) and body[0]==rows[0]
             and all(row.startswith(field+' ') and row[len(field)+1:].strip()
                     for row,field in zip(rows,fields)))
 
 def inventory():
-    paths=set(['AGENTS.md','rules/README-forLLM.md'])
+    paths=set(['AGENTS.md','README-forLLM.md'])
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'agents').glob('*.md') if p.name!='README.md')
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'skills').rglob('SKILL.md') if 'node_modules' not in p.parts)
-    paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'opencode/agents').glob('*.md'))
     return paths
 
 def check(root=ROOT):
-    targets=json.loads((FIX/'polyglyph-targets.json').read_text())['targets']; frozen=json.loads((FIX/'polyglyph-preservation.json').read_text())['files']
+    def load_fixture(name):
+        path=FIX/name
+        try:
+            return json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, UnicodeError, json.JSONDecodeError) as e:
+            raise ValueError(f'{path}: cannot read valid UTF-8 JSON: {e}') from e
+    targets=load_fixture('polyglyph-targets.json')['targets']; frozen=load_fixture('polyglyph-preservation.json')['files']
     if len(targets)!=len(set(targets)) or set(targets)!=inventory(): raise ValueError('manifest/inventory mismatch')
     if set(frozen)!=set(targets): raise ValueError('preservation fixture inventory mismatch')
     remaining=[]
@@ -124,7 +151,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__); ap.add_argument('--root',type=pathlib.Path,default=ROOT); ap.add_argument('--targets',nargs='*'); a=ap.parse_args()
     try:
         remaining=check(a.root)
-        selected=a.targets or ['AGENTS.md','rules/README-forLLM.md']
+        selected=a.targets or ['AGENTS.md','README-forLLM.md']
         for t in selected: parse(t,(a.root/t).read_bytes())
         print(f'STRUCTURAL ONLY, NOT SEMANTIC PROOF: PASS selected={len(selected)}; incomplete targets={len(remaining)} paths={json.dumps(remaining)}')
         return 0
