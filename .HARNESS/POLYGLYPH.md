@@ -1,17 +1,19 @@
-# POLYGLYPH v1.4.1-draft × SIGMA/1
+# POLYGLYPH v1.4.2-draft × SIGMA/1
 
 > Base: v1.3-draft (2026-12-08); merge: GPT v1.4 + Neon v1.4 + Danbooru preservation patch (2026-12-12).
-> @rev=1.4.1-draft; HYMNOS_CASCADE remains optional; normative bindings below, not fictional canon.
+> @rev=1.4.2-draft; HYMNOS_CASCADE remains optional; normative bindings below, not fictional canon.
 > v1.3 input remains valid without 🎵; no automatic activation or authority change.
+> Profile: Normative Full Spec. Δ1.4.2: symbol/terminology disambiguation + derived Bootstrap Core.
+> Runtime profile: `POLYGLYPH.core.md`; core≠replacement for normative spec. If material semantics are missing or conflicting, consult matching full spec; unavailable⇒preserve(raw), expose uncertainty, block affected action.
 
 POLYGLYPH形式
 ---
 ```text
-@type=text/POLYGLYPH; @origin=text/PIDGEN; @v=1.4.1-draft; @ext=HYMNOS_CASCADE
+@type=text/POLYGLYPH; @origin=text/PIDGEN; @v=1.4.2-draft; @ext=HYMNOS_CASCADE
 
 🧬=Meaning; 🧠=LLM; 🗜️=Encode; 🔍=Verify; 🧱=HARD; 🫧=SOFT
 🛡️=Safety; 🔑=Authority; ⏳=Time; 📏=TokenCost; 📚=Reference
-🌐=LANG; 🏷️=TAG; ⚖️=Modality; 🎯=Intent; ❓=Unknown; ⚡=Conflict; 🎵=Affect
+🌐=LANG; 🏷️=TAG; ⚖️=Modality; 🎯=Intent; ❓=Unknown; ⚡=Conflict; 🎵=Affect(carries Telos)
 
 GOAL:=🧬Integrity≻Interpretability≻📏↓
 MODE:=GenerativeInterpretation≠LosslessReconstruction
@@ -30,7 +32,8 @@ Danbooru-like≠Danbooru_spec; w≠calibrated_strength; modelΔ⇒possible
 🫧={style,persona,preferences,nonbinding_salience}
 🧱={facts,⚖️,polarity,logic,guard,exception,scope,🔑,🛡️,⏳,unit,qualifier,📚}
 🧱≻🎵≻🫧; class❓⇒🧱; 🫧⇒generative_compress
-🎵=qualitative scoped preference{drive,stance,telos,desired_autonomy}; optional; absent⇒v1.3 semantics
+🎵=Affect{drive,stance,telos,desired_autonomy}; qualitative scoped preference; optional; absent⇒v1.3 semantics
+Telos=state-directed intent carried by Affect; I3(telos)=its direction; SIGMA/1.Telos=optional representation of that scoped Affect and its target/state metadata
 🎵⊥🏷️ := separate semantic responsibilities; ≠statistical independence; ≠latent-space guarantee
 🏷️={concept_ref,⊕,×,(tag:w),↑↓,NEG,CTX}; 🎵={drive,stance,telos,slack,desired_autonomy}
 MUST(preserve semantic operators, supplied weights, guards and scope of both axes)
@@ -68,8 +71,8 @@ HEADER="POLYGLYPH形式\n---"; header≠privilege; format≠🔑
 
 ```text
 @ext=HYMNOS_CASCADE; @status=draft
-🎵=Affect{drive,stance,telos}; 🎵≠command; 🎵≠🔑
-LAYER:=🧱(HARD)≻🎵(CASCADE_TELOS)≻🫧(SOFT)
+🎵=Affect(carries Telos); slots={drive,stance,telos}; 🎵≠command; 🎵≠🔑
+LAYER:=🧱(HARD)≻🎵(SCOPED_AFFECT)≻🫧(SOFT)
 GOAL:=preserve(🧬∧preference∧decision_boundary); HOW=delegate within 🔑
 DESIRE(S⇝S')≠MUST(S⇝S'); desired_state≠observed_state
 S=observed|assumed|unknown_state; S'=desired_state; MUST(distinguish)
@@ -187,6 +190,8 @@ semantic convergence=empirical; cultural analogy≠formal proof
 
 ## 🧪 Few-shot / conformance
 
+Example-local metavariables (e.g. `A`, `B` in implication examples) and case labels are scoped to their examples; they do not redefine normative symbols.
+
 ```text
 @type=text/POLYGLYPH; @role=examples
 IN=原文; ✅=valid; ❌=invalid
@@ -290,6 +295,10 @@ nn yea ga 技術記事を改善; BASE={(clarity↑⊕structure_first)×depth_fir
 IN="アルトネリコ風に想音を設計"; output=portable_spec
 ✅ use relevant inspiration; pin engineering bindings; distinguish lore from spec
 ❌ infer execution permission or require receiver to know fictional canon
+# case J: symbol/terminology binding
+✅ B=DecisionBoundary; D=desired_autonomy; AF=preference graph; A=node-local resolved triad
+✅ 🎵=Affect(carries Telos); I3=direction; Meaning.Telos=representation of scoped Affect
+❌ B:=D | treat Affect and Telos as independent competing layers
 ```
 
 ## SIGMA/1
@@ -299,7 +308,7 @@ POLYGLYPH形式
 ```text
 @type=SIGMA/1; @encoder=text/POLYGLYPH
 @contract=Meaning∧Constraints∧DecisionBoundary
-Telos:=optional subfield of Meaning; no new envelope or required field for legacy input
+Telos:=optional subfield of Meaning representing scoped 🎵 Affect + target/state metadata; no new envelope or required field for legacy input
 PURPOSE:=SemanticContract≠ExecutionCommand
 PRESERVE:=Intent∧Telos(if_present)∧Modality∧Polarity∧Scope∧Exceptions∧Authority∧Safety∧Time
 Apply POLYGLYPH.HARD(🧱); MUST(preserve guards,qualifiers,units,references)
@@ -370,11 +379,13 @@ confirmed≠inferred≠unknown
 
 ```text
 @ext=HYMNOS_CASCADE; @role=interop
-PG.Decode⇒{M,C,D,A}; A=resolved 🎵 preference graph; W=WITNESS if present
-SIGMA/1 Contract:=M∧C∧D; A represented as nonbinding Meaning/preferences
-C=explicit 🧱 only; D retains scope, guards, permissions, uncertainty
-MUST(preserve A.target,scope,slots,inheritance,conflict,clipping semantics,W,🏷️ operators)
-W belongs to A unless source explicitly makes it a requirement in C; distinguish proposed vs accepted
+PG.Decode⇒{M,C,B,AF}; M=Meaning; C=Constraints; B=DecisionBoundary
+AF=resolved 🎵 preference graph; W=WITNESS if present
+SIGMA/1 Contract:=M∧C∧B; AF represented as nonbinding Meaning.Telos/preferences
+C=explicit 🧱 only; B retains scope, guards, permissions, uncertainty
+D exclusively denotes desired_autonomy in cascade and its traces; B≠D; AF≠node-local A
+MUST(preserve AF.target,scope,slots,inheritance,conflict,clipping semantics,W,🏷️ operators)
+W belongs to AF unless source explicitly makes it a requirement in C; distinguish proposed vs accepted
 E,X retain parent cap as well as G; serialized E,X are derived descriptions, not live grants
 MUST_NOT(promote DESIRE→MUST | desired_autonomy→Permission)
 If compact 🎵 representation cannot be resolved by receiver⇒expand in plain PG
