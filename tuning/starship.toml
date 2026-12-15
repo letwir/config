@@ -1,0 +1,30 @@
+# Portable, low-latency prompt; no machine-specific paths or runtime version probes.
+"$schema" = "https://starship.rs/config-schema.json"
+scan_timeout = 100
+command_timeout = 500
+add_newline = false
+format = "$directory$git_branch$git_status$python$cmd_duration$character"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+
+[git_branch]
+truncation_length = 24
+
+[git_status]
+ignore_submodules = true
+
+[python]
+# VIRTUAL_ENV/CONDA_DEFAULT_ENV only; never search files or invoke python for a version.
+format = 'via [${symbol}${virtualenv}]($style) '
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+[cmd_duration]
+min_time = 1000
+
+[character]
+success_symbol = '[>](bold green)'
+error_symbol = '[>](bold red)'
