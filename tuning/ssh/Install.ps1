@@ -3,7 +3,7 @@
 param(
     [ValidateSet('All','Client','Server')][string]$Mode = 'All',
     [ValidateRange(1,65535)][int]$Port = 90,
-    [string]$FirewallProfile = 'Private',
+    [ValidateSet('Private','Domain','Public','Any')][string]$FirewallProfile = 'Private',
     [string]$MsiVersion = '10.4.0.0p1-Preview',
     [uri]$MsiUrl = 'https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-Win64-v10.4.0.0.msi',
     [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$MsiSha256 = '788d8643464a01eb63640a2fd746f9ed23d106b5a901a35f88dc8cd40e446ac9',
@@ -53,6 +53,7 @@ if ($DryRun) {
     Write-Output "DryRun: Mode=$Mode Port=$Port; no files, OS settings, or services changed."
     return
 }
+if ($MsiUrl.Scheme -ne 'https') { throw '-MsiUrl must use the https scheme.' }
 if (-not $IsWindows) { throw 'Install execution requires Windows; -DryRun is portable.' }
 if ($Mode -in @('All','Server')) {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -158,7 +159,7 @@ if ($Mode -in @('All','Server')) {
             $actual = (Get-FileHash -LiteralPath $tempMsi -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($actual -ne $MsiSha256.ToLowerInvariant()) { throw "MSI SHA256 mismatch for version $MsiVersion." }
             Test-MicrosoftSignature $tempMsi
-            $arguments = @('/i', $tempMsi, '/qn', '/norestart', 'INSTALLDIR=C:\Program Files\OpenSSH\')
+            $arguments = @('/i', ('"' + $tempMsi + '"'), '/qn', '/norestart')
             $process = Start-Process -FilePath 'msiexec.exe' -ArgumentList $arguments -Wait -PassThru
             if ($process.ExitCode -notin @(0,3010)) { throw "msiexec failed with exit code $($process.ExitCode)." }
         } finally { Remove-Item -LiteralPath $tempMsi -Force -ErrorAction SilentlyContinue }
@@ -167,6 +168,19 @@ if ($Mode -in @('All','Server')) {
     $sshd = Join-Path $sshRoot 'sshd.exe'
     $configPath = Join-Path $env:ProgramData 'ssh\sshd_config'
     if (-not (Test-Path -LiteralPath $sshd -PathType Leaf)) { throw "Expected OpenSSH server executable not found under $sshRoot." }
+    $hadInitialConfig = Test-Path -LiteralPath $configPath
+    if (-not $hadInitialConfig) {
+        New-Item -ItemType Directory -Path (Split-Path -Parent $configPath) -Force | Out-Null
+        $defaultConfig = Join-Path $sshRoot 'sshd_config_default'
+        if (Test-Path -LiteralPath $defaultConfig -PathType Leaf) {
+            Copy-Item -LiteralPath $defaultConfig -Destination $configPath
+        }
+        $hostKeys = @(Get-ChildItem -LiteralPath (Split-Path -Parent $configPath) -Filter 'ssh_host_*_key' -File -ErrorAction SilentlyContinue)
+        if ($hostKeys.Count -eq 0) {
+            & (Join-Path $sshRoot 'ssh-keygen.exe') -t ed25519 -f (Join-Path $env:ProgramData 'ssh\ssh_host_ed25519_key') -N ''
+            if ($LASTEXITCODE -ne 0) { throw "ssh-keygen failed with exit code $LASTEXITCODE while creating a host key." }
+        }
+    }
     Save-InitialBackup $configPath 'sshd_config.initial'
     $before = if (Test-Path -LiteralPath $configPath) { [IO.File]::ReadAllText($configPath) } else { '' }
     $serverBegin = '# BEGIN SSH 2026-12 Server tuning'
@@ -184,18 +198,22 @@ if ($Mode -in @('All','Server')) {
     } else { $after = $globalText.TrimEnd("`r", "`n") + "`n" + $block }
     Write-Utf8 $configPath $after
     try {
-        $validation = Start-Process -FilePath $sshd -ArgumentList @('-t','-f',$configPath) -Wait -PassThru -NoNewWindow
-        if ($validation.ExitCode -ne 0) { throw "sshd -t rejected the updated configuration (exit $($validation.ExitCode))." }
+        $validationOutput = @(& $sshd -t -f $configPath 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw "sshd -t rejected the updated configuration (exit $LASTEXITCODE): $($validationOutput -join [Environment]::NewLine)" }
         Set-Service -Name sshd -StartupType Automatic
         Restart-Service -Name sshd -ErrorAction Stop
     } catch {
         $initial = Join-Path $BackupDir 'sshd_config.initial'
-        if (Test-Path -LiteralPath $initial) { Copy-Item -LiteralPath $initial -Destination $configPath -Force }
+        if ($hadInitialConfig -and (Test-Path -LiteralPath $initial)) { Copy-Item -LiteralPath $initial -Destination $configPath -Force }
+        elseif (-not $hadInitialConfig -and (Test-Path -LiteralPath $configPath)) { Remove-Item -LiteralPath $configPath -Force }
         throw
     }
     $ruleName = "OpenSSH-Server-In-TCP-$Port"
     $rule = Get-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue
-    if ($rule) { Set-NetFirewallRule -Name $ruleName -Enabled True -Profile $FirewallProfile }
+    if ($rule) {
+        Set-NetFirewallRule -Name $ruleName -Enabled True -Profile $FirewallProfile -Direction Inbound -Action Allow
+        Get-NetFirewallPortFilter -AssociatedNetFirewallRule $rule | Set-NetFirewallPortFilter -Protocol TCP -LocalPort $Port
+    }
     else { New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Inbound -Action Allow -Protocol TCP -LocalPort $Port -Profile $FirewallProfile | Out-Null }
 }
 Write-Output "SSH tuning installed for Mode=$Mode Port=$Port."
