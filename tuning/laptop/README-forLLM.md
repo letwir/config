@@ -3,7 +3,7 @@
 @authority=SIGMA/1+routed-LRF-only;PG=representation-only
 @decode_failure=STOP;unknown=preserve;action=blocked;ask=true
 
-# tuning/ — Windows 11 Laptop AC-Latency / DC-Battery / Wi-Fi 7 & Wired Ethernet / Pwsh 7 Bundle
+# tuning/laptop/ — Windows 11 Laptop AC-Latency / DC-Battery / Wi-Fi 7 & Wired Ethernet / Pwsh 7 Bundle
 
 📚=README.md(en),README-ja.md(ja),README-cn.md(zh-cn),prompt.md(reusable PG prompt); 本書=LLM-only tech nav≠authority≠execution_grant.
 🎯=Win11 Modern Standby(S0ix) laptop tuning: AC⇒low_latency∧high_perf; DC⇒battery_efficiency; NIC=physical Wi-Fi(incl Wi-Fi 7 MLO)+Wired Ethernet; shell=pwsh 7+Starship fast startup.

@@ -1,4 +1,4 @@
-# Windows 11 笔记本性能与续航调优 (`tuning/`)
+# Windows 11 笔记本性能与续航调优 (`tuning/laptop/`)
 
 [English](README.md) | [日本語](README-ja.md) | [简体中文](README-cn.md) | [LLM 参考 (POLYGLYPH)](README-forLLM.md) | [提示词 (POLYGLYPH)](prompt.md)
 

@@ -1,4 +1,4 @@
-# Windows 11 ノートPC チューニング (`tuning/`)
+# Windows 11 ノートPC チューニング (`tuning/laptop/`)
 
 [English](README.md) | [日本語](README-ja.md) | [简体中文](README-cn.md) | [LLM 向け (POLYGLYPH)](README-forLLM.md) | [プロンプト (POLYGLYPH)](prompt.md)
 
