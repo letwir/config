@@ -12,6 +12,8 @@ Windows 11 ノートPC 向けに、**AC 駆動時の低レイテンシ・最高�
 - `Uninstall.ps1` — 電源プラン・レジストリ・NIC 詳細設定・TCP/SMB・`DiagTrack`・任意のユーザー/Starship 設定をバックアップから復元し、タスクスケジューラを削除します。
 - `sync-acdc-net.ps1` — Session 0 対応（`kernel32.dll` `GetSystemPowerStatus` P/Invoke）の AC/DC 連動 TCP RSC 切替ヘルパー（`$InstallDir` へ配置）。
 - `starship.toml` — 低遅延・省電力な Starship 設定（`scan_timeout = 100`、`command_timeout = 500`、毎プロンプトの `node`/`go`/`rustc` 起動を排除）。
+- `.wslconfig` — ポータブル WSL 3.0 / WSL 2 設定（`virtiofs`, `networkingMode=mirrored`, IPv6, `autoMemoryReclaim=gradual`, `sparseVhd=true`, `ignoredPorts=445`）。
+- `wsl-sysctl-setup.sh` — WSL2 ディストリビューション内で Linux `tcp_bbr` + `fq` と低遅延 VM sysctl（`vm.swappiness=10`）を設定する POSIX スクリプト。
 - `README.md` / `README-ja.md` / `README-cn.md` — 人向けガイド（英 / 日 / 簡体中文）。
 - `README-forLLM.md` — LLM エージェント向けの `POLYGLYPH×SIGMA/1` 技術リファレンス。
 - `prompt.md` — 別のノートPC で同様の診断・最適化を依頼するための `POLYGLYPH` プロンプト。
@@ -33,7 +35,7 @@ pwsh.exe -NoProfile -File .\Install.ps1 -DryRun
 ### 2. 一括適用（管理者 PowerShell 7）
 
 ```powershell
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTweaks -IncludeStarshipConfig
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTweaks -IncludeStarshipConfig -IncludeWslConfig -IncludeExtraServiceCleanup
 ```
 
 主なオプション:
@@ -46,8 +48,10 @@ pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTwea
 | `-AdapterName <names>` | 自動検出の代わりに Wi-Fi / 有線 Ethernet アダプタ名を明示指定します。 |
 | `-SkipWifi` / `-SkipEthernet` / `-SkipNetwork` | Wi-Fi・有線 Ethernet・通信設定全体を個別にスキップします。 |
 | `-SkipDiagTrack` | `DiagTrack` テレメトリサービスを変更しません。 |
-| `-IncludeUserTweaks` | `HKCU` の UI 遅延改善（`MenuShowDelay=20`, `EnableTransparency=0`）と `POWERSHELL_UPDATECHECK=Off` / `POWERSHELL_TELEMETRY_OPTOUT=1` を適用します。 |
+| `-IncludeUserTweaks` | `HKCU` の UI 遅延改善（`MenuShowDelay=20`, `EnableTransparency=0`）、GameDVR 無効化（`GameDVR_Enabled=0`, `AppCaptureEnabled=0`, `HistoricalCaptureEnabled=0`）、`MicrosoftStartFeedProvider` 無効化、`POWERSHELL_UPDATECHECK=Off` / `POWERSHELL_TELEMETRY_OPTOUT=1` を適用します。 |
 | `-IncludeStarshipConfig` | 既存設定をバックアップした上で `$HOME\.config\starship.toml` に低遅延設定を配置します。 |
+| `-IncludeWslConfig` | 既存設定をバックアップした上で `$HOME\.wslconfig` を配置します（反映には `wsl --shutdown` が必要。ディストリビューション内で `sudo sh ./wsl-sysctl-setup.sh` も実行可能）。 |
+| `-IncludeExtraServiceCleanup` | `MapsBroker`・`SysMain` を停止・無効化し、導入済みの場合 `ZoomCptService` を `Manual` に変更します（`Uninstall.ps1` で復元可能）。 |
 
 > `HKLM` のカーネル・ネットワーク系レジストリを完全に反映するため、適用後は Windows を再起動してください。
 
@@ -88,6 +92,9 @@ pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Uninstall.ps1
 - **AC/DC 連動 TCP RSC 自動切替タスク（`\WinLaptopTuning-SyncAcDcNet`）**: `SYSTEM` 権限で起動時および `Microsoft-Windows-Kernel-Power` Event ID `105`（AC/DC 切替）発火時に `sync-acdc-net.ps1` を実行します。
   - **AC 時**: `netsh int tcp set global rsc=disabled`（Wi-Fi 7・有線ともに最小パケット遅延）。
   - **DC 時**: `netsh int tcp set global rsc=enabled`（受信パケット結合により CPU 復帰と電池消費を削減）。
+- **WSL 3.0 / WSL 2（`.wslconfig` ＋ `wsl-sysctl-setup.sh`）**:
+  - `.wslconfig`: `virtio=true`、`virtiofs=true`、`virtio9p=true`、`virtioFsAggregateShares=true`（`/mnt/*` を旧 `9p` から高速な VirtioFS へ移行。なお WSL 3.0 には単体 `virtioblk` キーはなく、VHDX は `hv_storvsc` 経由で動作）、`networkingMode=mirrored`（ネイティブ IPv6 直結＋`dnsTunneling=true`＋`autoProxy=true`＋`hostAddressLoopback=true`＋`ignoredPorts=445`）、`memory=12GB`、`swap=2GB`、`autoMemoryReclaim=gradual`、`sparseVhd=true`、`telemetry=false`、`vmIdleTimeout=60000`。
+  - WSL2 内部（`sudo sh ./wsl-sysctl-setup.sh`）: `tcp_bbr`・`sch_fq` 自動ロード、`net.core.default_qdisc=fq`、`net.ipv4.tcp_congestion_control=bbr`、`net.ipv4.tcp_fastopen=3`、`vm.swappiness=10`、`vm.vfs_cache_pressure=50`。
 
 ## 明示的に変更しない項目（保護対象）
 

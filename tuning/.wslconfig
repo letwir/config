@@ -1,0 +1,25 @@
+# Portable WSL 3.0 template. Unsupported options depend on the installed WSL/kernel.
+# Apply on the Windows host; restart WSL manually after saving this file.
+[wsl2]
+memory=12GB
+swap=2GB
+networkingMode=mirrored
+dnsTunneling=true
+autoProxy=true
+firewall=true
+ipv6=true
+virtio=true
+virtiofs=true
+virtio9p=true
+hostFileSystemAccess=true
+hardwarePerformanceCounters=true
+telemetry=false
+vmIdleTimeout=60000
+
+[experimental]
+autoMemoryReclaim=gradual
+sparseVhd=true
+hostAddressLoopback=true
+bestEffortDnsParsing=true
+virtioFsAggregateShares=true
+ignoredPorts=445

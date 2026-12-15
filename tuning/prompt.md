@@ -23,10 +23,12 @@ was yea ga Windows 11 ノートPC の OS・電源・通信（Wi-Fi 7 & 有線 Et
     # 有線 Ethernet: 遅延要因の省電力設定 (*EEE, EEELinkAdvertisement, AdvancedEEE, EnableGreenEthernet, PowerSavingMode, GigaLite) を対応 NIC のみ無効化
     # TCP / QUIC / IPv6 / SMB: レガシー global TcpAckFrequency / Tcp1323Opts を整理し、TCP BBR2 + Pacing=always + Timestamps=enabled、MsQuic (CongestionControlAlgorithm=1 [BBR], PacingEnabled=1, EcnEnabled=1)、HTTP/3 (EnableHttp3=1)、SMB EnableBandwidthThrottling=$false を設定
     # AC/DC 動的 TCP RSC 切替: Session-0 対応 (kernel32 GetSystemPowerStatus) スクリプトと SYSTEM タスクスケジューラ (BootTrigger + Kernel-Power EventID 105; S-1-5-18 は <LogonType> 省略) で AC=rsc disabled / DC=rsc enabled を自動切替
-  was yea ga PowerShell 7 & Starship & Windows Terminal 高速化
+  was yea ga PowerShell 7 & Starship & Windows Terminal & WSL 3.0/2 & 常駐整理
     # $PROFILE 内の不要な起動時 PATH 走査 (Get-Command 連発) 排除、非対話シェル時スキップ、Carapace 更新検知修正＋初回 Tab 遅延ロード
     # Starship キャッシュ初期化復活＋低遅延 starship.toml (scan_timeout=100, command_timeout=500, 毎プロンプトの node/go/rustc 起動排除で警告ゼロ)
     # POWERSHELL_UPDATECHECK=Off, POWERSHELL_TELEMETRY_OPTOUT=1, PATH 重複・欠損整理, Windows Terminal (pwsh -NoLogo, opacity=100)
+    # 常駐/サービス/GameDVR 整理: GameDVR_Enabled=0, AppCaptureEnabled=0, HistoricalCaptureEnabled=0, MicrosoftStartFeedProvider 無効化, MapsBroker/SysMain 無効化, ZoomCptService 手動化, 重複アップデータ/不要スタートアップ確認・整理
+    # WSL 3.0/2: .wslconfig (virtio=true, virtiofs=true, virtio9p=true, virtioFsAggregateShares=true, networkingMode=mirrored, ipv6=true, dnsTunneling=true, autoProxy=true, hostAddressLoopback=true, ignoredPorts=445, memory=12GB, swap=2GB, autoMemoryReclaim=gradual, sparseVhd=true, telemetry=false, vmIdleTimeout=60000) + ディストリビューション内 tcp_bbr/sch_fq + vm.swappiness=10 (※WSL 3.0 の .wslconfig に単体 virtioblk キーはないため実装済みキーを事前検証)
   was ki ra 変更禁止・保護対象とロールバック性
     MUST_NOT(enable_or_modify(Hibernation))
     MUST_NOT(disable_or_modify(VBS | HVCI))

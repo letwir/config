@@ -13,6 +13,8 @@ param(
     [string[]]$AdapterName,
     [switch]$IncludeUserTweaks,
     [switch]$IncludeStarshipConfig,
+    [switch]$IncludeWslConfig,
+    [switch]$IncludeExtraServiceCleanup,
     [switch]$SkipDiagTrack,
     [switch]$SkipWifi,
     [switch]$SkipEthernet,
@@ -26,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 if ($DryRun) {
     Write-Output "DryRun: backup to '$BackupDir'; tune Balanced AC/DC and named system registry values."
     Write-Output "Network=$(-not $SkipNetwork); WiFi=$(-not $SkipWifi); Ethernet=$(-not $SkipEthernet); DiagTrack=$(-not $SkipDiagTrack)."
-    Write-Output "UserTweaks=$IncludeUserTweaks; Starship=$IncludeStarshipConfig; install helper/task in '$InstallDir'."
+    Write-Output "UserTweaks=$IncludeUserTweaks (includes GameDVR/StartFeed); Starship=$IncludeStarshipConfig; WslConfig=$IncludeWslConfig; ExtraServiceCleanup=$IncludeExtraServiceCleanup; install helper/task in '$InstallDir'."
     Write-Output 'No administrator privileges required; no files, services, adapters, tasks or OS settings changed.'
     return
 }
@@ -43,9 +45,11 @@ $regExe = Join-Path $env:SystemRoot 'System32\reg.exe'
 $netsh = Join-Path $env:SystemRoot 'System32\netsh.exe'
 $syncSource = Join-Path $PSScriptRoot 'sync-acdc-net.ps1'
 $starshipSource = Join-Path $PSScriptRoot 'starship.toml'
+$wslSource = Join-Path $PSScriptRoot '.wslconfig'
 $pwsh = (Get-Command pwsh.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 if (-not $SkipNetwork -and -not (Test-Path -LiteralPath $syncSource -PathType Leaf)) { throw 'Missing sync-acdc-net.ps1.' }
 if ($IncludeStarshipConfig -and -not (Test-Path -LiteralPath $starshipSource -PathType Leaf)) { throw 'Missing starship.toml.' }
+if ($IncludeWslConfig -and -not (Test-Path -LiteralPath $wslSource -PathType Leaf)) { throw 'Missing bundled .wslconfig.' }
 
 function Invoke-NativeChecked {
     param([string]$File, [string[]]$Arguments)
@@ -269,6 +273,66 @@ if ($IncludeUserTweaks) {
     }
     if ((Import-Clixml -LiteralPath $path).UserSid -ne $userSid) { throw 'User baseline belongs to another Windows user.' }
 }
+if ($IncludeUserTweaks) {
+    # Separate baseline keeps backups made by earlier script versions usable.
+    $userExtraEntries = @(
+        @{ Hive='HKCU'; Key='System\GameConfigStore'; Name='GameDVR_Enabled'; Kind='DWord'; Value=0 }
+        @{ Hive='HKCU'; Key='Software\Microsoft\Windows\CurrentVersion\GameDVR'; Name='AppCaptureEnabled'; Kind='DWord'; Value=0 }
+        @{ Hive='HKCU'; Key='Software\Microsoft\Windows\CurrentVersion\GameDVR'; Name='HistoricalCaptureEnabled'; Kind='DWord'; Value=0 }
+        @{ Hive='HKCU'; Key='Software\Microsoft\Windows\CurrentVersion\Explorer\FeedProviders\MicrosoftStartFeedProvider'; Name='State'; Kind='DWord'; Value=1 }
+    )
+    $feedKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FeedProviders\MicrosoftStartFeedProvider'
+    $path = Join-Path $BackupDir 'user-extra-state.clixml'
+    if (-not (Test-Path -LiteralPath $path)) {
+        $entries = @($userExtraEntries | Where-Object { $_.Name -ne 'State' -or (Test-Path -LiteralPath $feedKey) })
+        Export-RegistryKeys $entries
+        Save-State 'user-extra-state.clixml' ([pscustomobject]@{ Version=1; UserSid=$userSid; Registry=@(Get-RegistrySnapshot $entries) })
+    }
+    $userExtraState = Import-Clixml -LiteralPath $path
+    if ($userExtraState.Version -ne 1 -or $userExtraState.UserSid -ne $userSid) { throw 'Extra user baseline belongs to a different user/version.' }
+    # Never change a value absent from the first-run baseline on a later retry.
+    $userExtraEntries = @($userExtraEntries | Where-Object {
+        $entry = $_
+        @($userExtraState.Registry | Where-Object { $_.Hive -eq $entry.Hive -and $_.Key -eq $entry.Key -and $_.Name -eq $entry.Name }).Count -eq 1
+    })
+}
+if ($IncludeExtraServiceCleanup) {
+    foreach ($name in @('MapsBroker', 'SysMain', 'ZoomCptService')) {
+        $file = "extra-service-$name-state.clixml"
+        $path = Join-Path $BackupDir $file
+        $service = Get-Service -Name $name -ErrorAction SilentlyContinue -ErrorVariable serviceErrors
+        if (@($serviceErrors | Where-Object { $_.FullyQualifiedErrorId -notlike 'NoServiceFoundForGivenName*' }).Count) { throw "Cannot inspect service '$name': $serviceErrors" }
+        if (-not (Test-Path -LiteralPath $path)) {
+            if ($null -ne $service -and [string]$service.Status -notin @('Running', 'Stopped')) { throw "Service '$name' must be running or stopped before tuning." }
+            $entries = @(
+                @{ Hive='HKLM'; Key="SYSTEM\CurrentControlSet\Services\$name"; Name='Start' }
+                @{ Hive='HKLM'; Key="SYSTEM\CurrentControlSet\Services\$name"; Name='DelayedAutoStart' }
+            )
+            $registry = @(Get-RegistrySnapshot $entries)
+            if ($null -ne $service -and (-not $registry[0].Present -or [int]$registry[0].Value -notin @(2, 3, 4))) { throw "Invalid startup value for '$name'." }
+            Export-RegistryKeys $entries
+            Save-State $file ([pscustomobject]@{ Version=1; Name=$name; Exists=($null -ne $service); WasRunning=($null -ne $service -and $service.Status -eq 'Running'); Registry=$registry })
+        }
+        $state = Import-Clixml -LiteralPath $path
+        if ($state.Version -ne 1 -or $state.Name -ne $name) { throw "Invalid extra service baseline: $file" }
+        if ($state.Exists -and $null -eq $service) { throw "Reconnect saved service '$name' before tuning." }
+    }
+}
+if ($IncludeWslConfig) {
+    $wslPath = [IO.Path]::GetFullPath((Join-Path $HOME '.wslconfig'))
+    if ($wslPath -eq [IO.Path]::GetFullPath($wslSource)) { throw 'WSL destination cannot be the source template.' }
+    $path = Join-Path $BackupDir 'wsl-state.clixml'
+    $copy = Join-Path $BackupDir '.wslconfig.bak'
+    if (-not (Test-Path -LiteralPath $path)) {
+        if ((Test-Path -LiteralPath $wslPath) -and -not (Test-Path -LiteralPath $wslPath -PathType Leaf)) { throw 'WSL destination must be a file.' }
+        $existed = Test-Path -LiteralPath $wslPath -PathType Leaf
+        if ($existed -and -not (Test-Path -LiteralPath $copy)) { Copy-Item -LiteralPath $wslPath -Destination $copy }
+        Save-State 'wsl-state.clixml' ([pscustomobject]@{ Version=1; UserSid=$userSid; Path=$wslPath; Existed=$existed })
+    }
+    $wslState = Import-Clixml -LiteralPath $path
+    if ($wslState.Version -ne 1 -or $wslState.UserSid -ne $userSid -or $wslState.Path -ne $wslPath) { throw 'WSL baseline belongs to a different user/path/version.' }
+    if ($wslState.Existed -and -not (Test-Path -LiteralPath $copy -PathType Leaf)) { throw 'Missing original .wslconfig backup.' }
+}
 if ($IncludeStarshipConfig) {
     $starshipPath = if ($env:STARSHIP_CONFIG) { $env:STARSHIP_CONFIG } elseif ($env:XDG_CONFIG_HOME) { Join-Path $env:XDG_CONFIG_HOME 'starship.toml' } else { Join-Path $HOME '.config\starship.toml' }
     $starshipPath = [IO.Path]::GetFullPath($starshipPath)
@@ -374,7 +438,20 @@ if (-not $SkipNetwork) {
     Register-ScheduledTask -TaskPath '\' -TaskName 'WinLaptopTuning-SyncAcDcNet' -Xml $taskXml -Force | Out-Null
     Invoke-NativeChecked $pwsh @('-NoProfile', '-NonInteractive', '-File', $syncDestination) | Out-Null
 }
-if ($IncludeUserTweaks) { Set-RegistryEntries $userEntries }
+if ($IncludeUserTweaks) {
+    Set-RegistryEntries $userEntries
+    Set-RegistryEntries @($userExtraEntries | Where-Object { $_.Name -ne 'State' -or (Test-Path -LiteralPath $feedKey) })
+}
+if ($IncludeExtraServiceCleanup) {
+    foreach ($name in @('MapsBroker', 'SysMain', 'ZoomCptService')) {
+        $state = Import-Clixml -LiteralPath (Join-Path $BackupDir "extra-service-$name-state.clixml")
+        if (-not $state.Exists) { continue }
+        Stop-Service -Name $name
+        $startup = if ($name -eq 'ZoomCptService') { 'Manual' } else { 'Disabled' }
+        Set-Service -Name $name -StartupType $startup
+    }
+}
+if ($IncludeWslConfig) { Copy-Item -LiteralPath $wslSource -Destination $wslPath -Force }
 if ($IncludeStarshipConfig) {
     New-Item -ItemType Directory -Path (Split-Path -Parent $starshipPath) -Force | Out-Null
     Copy-Item -LiteralPath $starshipSource -Destination $starshipPath -Force

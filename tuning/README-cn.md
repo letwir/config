@@ -12,6 +12,8 @@
 - `Uninstall.ps1` — 从备份恢复电源计划、注册表、网卡高级属性、TCP/SMB、`DiagTrack` 及可选用户/Starship 配置，并移除计划任务。
 - `sync-acdc-net.ps1` — 兼容 Session 0（`kernel32.dll` `GetSystemPowerStatus` P/Invoke）的 AC/DC 动态 TCP RSC 切换脚本（部署至 `$InstallDir`）。
 - `starship.toml` — 低延迟、低功耗 Starship 配置（`scan_timeout = 100`，`command_timeout = 500`，避免每次提示符启动 `node`/`go`/`rustc`）。
+- `.wslconfig` — 可移植 WSL 3.0 / WSL 2 配置（`virtiofs`、`networkingMode=mirrored`、IPv6、`autoMemoryReclaim=gradual`、`sparseVhd=true`、`ignoredPorts=445`）。
+- `wsl-sysctl-setup.sh` — 用于 WSL2 发行版内开启 Linux `tcp_bbr` + `fq` 与低延迟 VM sysctl（`vm.swappiness=10`）的 POSIX 脚本。
 - `README.md` / `README-ja.md` / `README-cn.md` — 多语言说明文档（英 / 日 / 简体中文）。
 - `README-forLLM.md` — 面向 LLM 代理的 `POLYGLYPH×SIGMA/1` 技术参考。
 - `prompt.md` — 可复用的 `POLYGLYPH` 提示词，用于在其他笔记本上请求同等诊断与调优。
@@ -33,7 +35,7 @@ pwsh.exe -NoProfile -File .\Install.ps1 -DryRun
 ### 2. 一键应用（管理员 PowerShell 7）
 
 ```powershell
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTweaks -IncludeStarshipConfig
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTweaks -IncludeStarshipConfig -IncludeWslConfig -IncludeExtraServiceCleanup
 ```
 
 常用参数：
@@ -46,8 +48,10 @@ pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTwea
 | `-AdapterName <names>` | 手动指定 Wi-Fi / 有线以太网适配器名称，覆盖自动检测。 |
 | `-SkipWifi` / `-SkipEthernet` / `-SkipNetwork` | 分别跳过 Wi-Fi、有线以太网或全部网络调优。 |
 | `-SkipDiagTrack` | 保持 `DiagTrack` 遥测服务不变。 |
-| `-IncludeUserTweaks` | 应用 `HKCU` 界面延迟优化（`MenuShowDelay=20`、`EnableTransparency=0`）及 `POWERSHELL_UPDATECHECK=Off` / `POWERSHELL_TELEMETRY_OPTOUT=1`。 |
+| `-IncludeUserTweaks` | 应用 `HKCU` 界面延迟优化（`MenuShowDelay=20`、`EnableTransparency=0`）、禁用 GameDVR（`GameDVR_Enabled=0`、`AppCaptureEnabled=0`、`HistoricalCaptureEnabled=0`）与 `MicrosoftStartFeedProvider`，并设置 `POWERSHELL_UPDATECHECK=Off` / `POWERSHELL_TELEMETRY_OPTOUT=1`。 |
 | `-IncludeStarshipConfig` | 备份后将低延迟 `starship.toml` 安装至 `$HOME\.config\starship.toml`。 |
+| `-IncludeWslConfig` | 备份后将 `.wslconfig` 安装至 `$HOME\.wslconfig`（安装后执行 `wsl --shutdown` 生效；可在发行版内以 root 执行 `wsl-sysctl-setup.sh`）。 |
+| `-IncludeExtraServiceCleanup` | 停止并禁用 `MapsBroker` 与 `SysMain`，如已安装 `ZoomCptService` 则设为 `Manual`（支持通过 `Uninstall.ps1` 恢复）。 |
 
 > 安装完成后请重启 Windows，使所有 `HKLM` 内核及网络注册表项完全生效。
 
@@ -88,6 +92,9 @@ pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Uninstall.ps1
 - **AC/DC 动态 TCP RSC 计划任务（`\WinLaptopTuning-SyncAcDcNet`）**：以 `SYSTEM` 身份在开机及 `Microsoft-Windows-Kernel-Power` Event ID `105`（电源切换）时自动执行 `sync-acdc-net.ps1`：
   - **AC 插电**：`netsh int tcp set global rsc=disabled`（Wi-Fi 7 与有线均保持最低包延迟）。
   - **DC 电池**：`netsh int tcp set global rsc=enabled`（合并接收包以减少 CPU 唤醒和耗电）。
+- **WSL 3.0 / WSL 2（`.wslconfig` + `wsl-sysctl-setup.sh`）**：
+  - `.wslconfig`：启用 `virtio=true`、`virtiofs=true`、`virtio9p=true`、`virtioFsAggregateShares=true`（将 `/mnt/*` 从旧 `9p` 升级为 VirtioFS；注：WSL 3.0 无独立 `virtioblk` 键，VHDX 走 `hv_storvsc`）、`networkingMode=mirrored`（原生 IPv6 直通 + `dnsTunneling=true` + `autoProxy=true` + `hostAddressLoopback=true` + `ignoredPorts=445`）、`memory=12GB`、`swap=2GB`、`autoMemoryReclaim=gradual`、`sparseVhd=true`、`telemetry=false`、`vmIdleTimeout=60000`。
+  - WSL2 内部（`sudo sh ./wsl-sysctl-setup.sh`）：自动加载 `tcp_bbr` + `sch_fq`，配置 `net.core.default_qdisc=fq`、`net.ipv4.tcp_congestion_control=bbr`、`net.ipv4.tcp_fastopen=3`、`vm.swappiness=10`、`vm.vfs_cache_pressure=50`。
 
 ## 明确保持不变的项目
 

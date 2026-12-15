@@ -12,6 +12,8 @@ A backup-aware Windows 11 laptop tuning bundle optimized for **low latency and m
 - `Uninstall.ps1` — Restores power schemes, registry values, adapter properties, TCP/SMB settings, `DiagTrack`, and optional user/Starship backups; removes the scheduled task.
 - `sync-acdc-net.ps1` — Session-0 safe (`kernel32.dll` `GetSystemPowerStatus` P/Invoke) helper deployed to `$InstallDir` to toggle TCP RSC dynamically on AC/DC switches.
 - `starship.toml` — Low-latency, battery-friendly Starship config (`scan_timeout = 100`, `command_timeout = 500`, no per-prompt `node`/`go`/`rustc` spawns).
+- `.wslconfig` — Portable WSL 3.0 / WSL 2 config (`virtiofs`, `networkingMode=mirrored`, IPv6, `autoMemoryReclaim=gradual`, `sparseVhd=true`, `ignoredPorts=445`).
+- `wsl-sysctl-setup.sh` — POSIX script for WSL2 distros enabling Linux `tcp_bbr` + `fq` and low-latency VM sysctl (`vm.swappiness=10`).
 - `README.md` / `README-ja.md` / `README-cn.md` — Human guides (EN / JA / ZH-CN).
 - `README-forLLM.md` — `POLYGLYPH×SIGMA/1` reference for LLM agents.
 - `prompt.md` — Reusable `POLYGLYPH` prompt to request this audit & tuning workflow on another laptop.
@@ -33,7 +35,7 @@ pwsh.exe -NoProfile -File .\Install.ps1 -DryRun
 ### 2. Apply full tuning (elevated PowerShell 7)
 
 ```powershell
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTweaks -IncludeStarshipConfig
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -IncludeUserTweaks -IncludeStarshipConfig -IncludeWslConfig -IncludeExtraServiceCleanup
 ```
 
 Common optional flags:
@@ -46,8 +48,10 @@ Common optional flags:
 | `-AdapterName <names>` | Explicit Wi-Fi / Ethernet adapter name(s) instead of auto-detecting physical NICs. |
 | `-SkipWifi` / `-SkipEthernet` / `-SkipNetwork` | Skip Wi-Fi, wired Ethernet, or all network tuning. |
 | `-SkipDiagTrack` | Keep the `DiagTrack` telemetry service unchanged. |
-| `-IncludeUserTweaks` | Apply HKCU UI latency (`MenuShowDelay=20`, `EnableTransparency=0`) and `POWERSHELL_UPDATECHECK=Off` / `POWERSHELL_TELEMETRY_OPTOUT=1`. |
+| `-IncludeUserTweaks` | Apply HKCU UI latency (`MenuShowDelay=20`, `EnableTransparency=0`), disable GameDVR (`GameDVR_Enabled=0`, `AppCaptureEnabled=0`, `HistoricalCaptureEnabled=0`) and `MicrosoftStartFeedProvider`, and set `POWERSHELL_UPDATECHECK=Off` / `POWERSHELL_TELEMETRY_OPTOUT=1`. |
 | `-IncludeStarshipConfig` | Back up and install the low-latency `starship.toml` to `$HOME\.config\starship.toml`. |
+| `-IncludeWslConfig` | Back up and install `.wslconfig` to `$HOME\.wslconfig` (run `wsl --shutdown` afterward; optionally run `wsl-sysctl-setup.sh` inside your distro as root). |
+| `-IncludeExtraServiceCleanup` | Stop & disable `MapsBroker` and `SysMain`, and set `ZoomCptService` to `Manual` when installed (backed up for `Uninstall.ps1`). |
 
 > Restart Windows after installation so all `HKLM` kernel and network registry changes take full effect.
 
@@ -88,6 +92,9 @@ pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\Uninstall.ps1
 - **AC/DC Dynamic TCP RSC Task (`\WinLaptopTuning-SyncAcDcNet`)**: Runs `sync-acdc-net.ps1` as `SYSTEM` on boot and on `Microsoft-Windows-Kernel-Power` Event ID `105` (AC/DC power change):
   - **AC**: `netsh int tcp set global rsc=disabled` (lowest packet latency on Wi-Fi 7 & Ethernet).
   - **DC**: `netsh int tcp set global rsc=enabled` (reduces CPU wakeups and battery draw).
+- **WSL 3.0 / WSL 2 (`.wslconfig` + `wsl-sysctl-setup.sh`)**:
+  - `.wslconfig`: enables `virtio=true`, `virtiofs=true`, `virtio9p=true`, `virtioFsAggregateShares=true` (replaces legacy 9p `/mnt/*` shares with VirtioFS; note WSL 3.0 has no standalone `virtioblk` key—VHDX uses `hv_storvsc`), `networkingMode=mirrored` with native IPv6 + `dnsTunneling=true` + `autoProxy=true` + `hostAddressLoopback=true` + `ignoredPorts=445`, `memory=12GB`, `swap=2GB`, `autoMemoryReclaim=gradual`, `sparseVhd=true`, `telemetry=false`, `vmIdleTimeout=60000`.
+  - Inside WSL2 (`sudo sh ./wsl-sysctl-setup.sh`): loads `tcp_bbr` + `sch_fq` and configures `net.core.default_qdisc=fq`, `net.ipv4.tcp_congestion_control=bbr`, `net.ipv4.tcp_fastopen=3`, `vm.swappiness=10`, `vm.vfs_cache_pressure=50`.
 
 ## Explicitly Preserved (Never Modified)
 

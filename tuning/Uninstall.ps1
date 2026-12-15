@@ -14,7 +14,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if ($DryRun) {
-    Write-Output "DryRun: stop/unregister owned task; remove '$InstallDir\sync-acdc-net.ps1'; restore saved power/registry/NIC/TCP/SMB/DiagTrack/user/Starship state from '$BackupDir'."
+    Write-Output "DryRun: stop/unregister owned task; remove '$InstallDir\sync-acdc-net.ps1'; restore saved power/registry/NIC/TCP/SMB/DiagTrack/user/Starship/WSL/GameDVR/StartFeed/extra-service state from '$BackupDir'."
     Write-Output 'No administrator privileges required; no OS or filesystem mutations.'
     return
 }
@@ -73,11 +73,29 @@ $network = Read-State 'network-state.clixml'
 $diag = Read-State 'diagtrack-state.clixml'
 $user = Read-State 'user-state.clixml'
 $starship = Read-State 'starship-state.clixml'
+$userExtra = Read-State 'user-extra-state.clixml'
+$wsl = Read-State 'wsl-state.clixml'
+$extraServices = @(
+    foreach ($name in @('MapsBroker', 'SysMain', 'ZoomCptService')) {
+        $state = Read-State "extra-service-$name-state.clixml"
+        if ($null -eq $state) { continue }
+        if ($state.Name -ne $name) { throw "Invalid saved service name for '$name'." }
+        if (-not $state.Exists) { continue }
+        $start = @($state.Registry | Where-Object Name -eq 'Start')
+        if ($start.Count -ne 1 -or -not $start[0].Present -or [int]$start[0].Value -notin @(2, 3, 4)) { throw "Invalid original startup value for '$name'." }
+        Get-Service -Name $name | Out-Null
+        $state
+    }
+)
 $userSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-foreach ($state in @($user, $starship)) {
+foreach ($state in @($user, $starship, $userExtra, $wsl)) {
     if ($null -ne $state -and $state.UserSid -ne $userSid) { throw 'Optional user backup belongs to another user. Run rollback as the original invoking user.' }
 }
 if ($null -ne $starship -and $starship.Existed -and -not (Test-Path -LiteralPath (Join-Path $BackupDir 'starship-before.toml') -PathType Leaf)) { throw 'Missing original Starship file.' }
+if ($null -ne $wsl) {
+    if ($wsl.Path -ne [IO.Path]::GetFullPath((Join-Path $HOME '.wslconfig'))) { throw 'WSL baseline belongs to a different home path.' }
+    if ($wsl.Existed -and -not (Test-Path -LiteralPath (Join-Path $BackupDir '.wslconfig.bak') -PathType Leaf)) { throw 'Missing original .wslconfig backup.' }
+}
 if ($null -ne $diag -and $diag.Exists) {
     $startEntry = @($diag.Registry | Where-Object Name -eq 'Start')
     if ($startEntry.Count -ne 1 -or -not $startEntry[0].Present -or [int]$startEntry[0].Value -notin @(2, 3, 4)) { throw 'Invalid original DiagTrack startup value.' }
@@ -173,7 +191,25 @@ if ($null -ne $diag -and $diag.Exists) {
     }
     else { Stop-Service -Name DiagTrack }
 }
+foreach ($state in $extraServices) {
+    $startup = switch ([int](@($state.Registry | Where-Object Name -eq 'Start')[0].Value)) { 2 { 'Automatic' }; 3 { 'Manual' }; 4 { 'Disabled' } }
+    if ($state.WasRunning -and $startup -eq 'Disabled') {
+        Set-Service -Name $state.Name -StartupType Manual
+        Start-Service -Name $state.Name
+    }
+    Set-Service -Name $state.Name -StartupType $startup
+    Restore-RegistryValues @($state.Registry)
+    if ($state.WasRunning) {
+        if ((Get-Service -Name $state.Name).Status -ne 'Running') { Start-Service -Name $state.Name }
+    }
+    else { Stop-Service -Name $state.Name }
+}
 if ($null -ne $user) { Restore-RegistryValues @($user.Registry) }
+if ($null -ne $userExtra) { Restore-RegistryValues @($userExtra.Registry) }
+if ($null -ne $wsl) {
+    if ($wsl.Existed) { Copy-Item -LiteralPath (Join-Path $BackupDir '.wslconfig.bak') -Destination $wsl.Path -Force }
+    elseif (Test-Path -LiteralPath $wsl.Path -PathType Leaf) { Remove-Item -LiteralPath $wsl.Path }
+}
 if ($null -ne $starship) {
     if ($starship.Existed) {
         New-Item -ItemType Directory -Path (Split-Path -Parent $starship.Path) -Force | Out-Null
