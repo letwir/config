@@ -1,0 +1,18 @@
+# Portable SSH client reference configuration — 2026-12.
+# Keep native KEX/host-key defaults: OpenSSH 10.6 adds PQC/hybrid and ML-DSA defaults;
+# explicit algorithm overrides here would suppress their negotiated defaults.
+Host *
+    Ciphers chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes256-ctr
+    MACs umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+    Compression no
+    GSSAPIAuthentication no
+    ObscureKeystrokeTiming no
+    IPQoS ef cs1
+    IdentitiesOnly yes
+    ControlMaster no
+    TCPKeepAlive yes
+    ServerAliveInterval 15
+    ServerAliveCountMax 3
+    ConnectionAttempts 2
+    RekeyLimit 4G 1h
+    VisualHostKey no
